@@ -28,26 +28,100 @@
 
     <div class="corner-controls">
       <button id="theme-toggle" class="corner-btn" type="button" aria-pressed="false">dark mode</button>
-      <span class="corner-sep" aria-hidden="true">/</span>
+      <button
+        type="button"
+        class="corner-sep egg-trigger egg-trigger--slash"
+        data-egg-id="slash"
+        data-egg-mode="cursor"
+        aria-label="Hidden cursor vortex trigger"
+      >/</button>
       <button id="motion-toggle" class="corner-btn" type="button" aria-pressed="false">pause motion</button>
     </div>
 
     <main class="reading-col">
       <header>
-        <h1>Pranav Belligundu</h1>
-        <p class="subline">/pruh-nav/ · austin, tx</p>
+        <h1 class="name-heading">
+          <span class="name-anchor">
+            <button
+              id="name-egg"
+              class="name-egg"
+              type="button"
+              data-stage="0"
+              aria-label="A small egg perched on Pranav's name — click to tap it"
+              title="tap?"
+            >
+              <svg class="name-egg-svg" width="19" height="23" viewBox="0 0 20 24" fill="none" aria-hidden="true">
+                <defs>
+                  <radialGradient id="egg-shell-grad" cx="38%" cy="30%" r="68%">
+                    <stop offset="0%" stop-color="var(--egg-hi)" />
+                    <stop offset="58%" stop-color="var(--egg-mid)" />
+                    <stop offset="100%" stop-color="var(--egg-lo)" />
+                  </radialGradient>
+                </defs>
+                <ellipse class="egg-shadow" cx="10" cy="22.4" rx="5.2" ry="1.35" />
+                <g class="egg-top-half">
+                  <path
+                    class="egg-shell"
+                    d="M10 2.2C6.4 2.2 3.3 7.6 3.1 13.4L6.3 12.1L9.6 14.2L13.1 11.7L16.9 13.3C16.7 7.6 13.6 2.2 10 2.2Z"
+                    fill="url(#egg-shell-grad)"
+                  />
+                  <ellipse class="egg-gloss" cx="7.7" cy="7.4" rx="1.35" ry="2.55" transform="rotate(-18 7.7 7.4)" />
+                  <circle class="egg-speck" cx="12.7" cy="7.2" r="0.55" />
+                  <circle class="egg-speck" cx="13.8" cy="9.6" r="0.45" />
+                </g>
+                <g class="egg-bottom-half">
+                  <path
+                    class="egg-shell"
+                    d="M3.1 13.4C3.0 18.2 6.0 21.3 10 21.3C14.0 21.3 17.0 18.2 16.9 13.3L13.1 11.7L9.6 14.2L6.3 12.1L3.1 13.4Z"
+                    fill="url(#egg-shell-grad)"
+                  />
+                  <circle class="egg-speck" cx="6.8" cy="17.1" r="0.5" />
+                  <circle class="egg-speck" cx="12.6" cy="16.4" r="0.55" />
+                </g>
+                <path
+                  class="egg-outline"
+                  d="M10 2.2C6.3 2.2 3.1 8.1 3.1 13.8C3.1 18.4 6.1 21.3 10 21.3C13.9 21.3 16.9 18.4 16.9 13.8C16.9 8.1 13.7 2.2 10 2.2Z"
+                />
+                <path class="egg-crack egg-crack-1" d="M6.4 12.1L9.6 14.1L12.1 12.3" />
+                <path class="egg-crack egg-crack-2" d="M3.3 13.3L6.4 12.1L9.6 14.1L13.1 11.7L16.7 13.3M9.6 14.1L8.9 16.7M11.6 12.8L12.5 9.8" />
+                <path class="egg-glow" d="M5.2 12.6L9.6 14.1L13.1 11.7L15.4 12.7" />
+              </svg>
+            </button>Pranav Belligundu
+          </span>
+          <span id="egg-toast" class="egg-toast" aria-live="polite"></span>
+        </h1>
+        <p class="subline">
+          <button
+            type="button"
+            class="egg-trigger egg-trigger--pronounce"
+            data-egg-id="pronounce"
+            data-egg-mode="explode"
+            aria-label="Pronunciation — click for a hidden surprise"
+          >/pruh-nav/</button> · austin, tx
+        </p>
+        <nav class="contact-bar" aria-label="Contact and links">
+          <a href="https://linkedin.com/in/pranav-belligundu/" target="_blank" rel="noreferrer">LinkedIn</a>
+          <a href="https://github.com/pranav-B21" target="_blank" rel="noreferrer">GitHub</a>
+          <a href="https://x.com/pranavbel" target="_blank" rel="noreferrer">X</a>
+          <a href="Pranav_Belligundu_Resume_ML.pdf" target="_blank" rel="noreferrer">Resume</a>
+          <a href="https://letterboxd.com/pranavb21/" target="_blank" rel="noreferrer">Letterboxd</a>
+          <a href="https://www.instagram.com/belli.cam/" target="_blank" rel="noreferrer">@belli.cam</a>
+          <p class="contact-email">
+            Email: <a href="mailto:pranav.belligundu@utexas.edu">pranav.belligundu [at] utexas [dot] edu</a>
+          </p>
+        </nav>
       </header>
 
       <section class="bio-lines" aria-label="About">
         <p>ML Researcher @ <a class="fx-link" href="https://ideal.ece.utexas.edu" target="_blank" rel="noreferrer"><img src="assets/logos/ideal-lab.svg" alt="" width="15" height="15" class="org-mark org-mark--color" />IDEAL Lab<span class="fx-burst" aria-hidden="true"><svg style="animation-delay:0.62s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><circle cx="8" cy="8" r="2.2" /><path d="M8 1.8v2.5M8 11.7v2.5M1.8 8h2.5M11.7 8h2.5" /></svg><svg style="animation-delay:0.89s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><circle cx="4" cy="4" r="1.5" /><circle cx="12" cy="5" r="1.5" /><circle cx="8" cy="12" r="1.5" /><path d="M5.3 4.8 7.3 10.6M11 6.3 8.8 10.6M5.5 4.2 10.5 4.8" /></svg><svg style="animation-delay:1.16s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M8 2 9.4 6.6 14 8 9.4 9.4 8 14 6.6 9.4 2 8 6.6 6.6Z" /></svg><svg style="animation-delay:1.43s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><circle cx="4" cy="4" r="1.5" /><circle cx="12" cy="5" r="1.5" /><circle cx="8" cy="12" r="1.5" /><path d="M5.3 4.8 7.3 10.6M11 6.3 8.8 10.6" /></svg><svg style="animation-delay:1.70s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M2.5 11.5 6 7.5 9.2 9.5 13.5 4.5" /><path d="M10.8 4.5h2.7v2.7" /></svg><svg style="animation-delay:1.97s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><circle cx="8" cy="8" r="2.2" /><path d="M8 1.8v2.5M8 11.7v2.5" /></svg></span></a>, training RL-driven LLM recommenders.</p>
 
-        <p>Previously ML Engineering Intern @ <a class="fx-link" href="https://www.workday.com" target="_blank" rel="noreferrer"><img src="assets/logos/workday.png" alt="" width="15" height="15" class="org-mark org-mark--color" />Workday<span class="fx-burst fx-workday" aria-hidden="true"><svg style="animation-delay:0.62s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M3 10a5 5 0 0 1 10 0" /></svg><svg style="animation-delay:0.89s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><rect x="2.5" y="3.5" width="4" height="4" rx="1" /><rect x="9.5" y="8.5" width="4" height="4" rx="1" /><path d="M6.5 5.5h3v3" /></svg><svg style="animation-delay:1.16s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M9 1.8 4 9h4l-1 5.2L12 7H8l1-5.2Z" /></svg><svg style="animation-delay:1.43s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M3 10a5 5 0 0 1 10 0" /></svg><svg style="animation-delay:1.70s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><rect x="2.5" y="3.5" width="4" height="4" rx="1" /><rect x="9.5" y="8.5" width="4" height="4" rx="1" /><path d="M6.5 5.5h3v3" /></svg><svg style="animation-delay:1.97s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M9 1.8 4 9h4l-1 5.2L12 7H8l1-5.2Z" /></svg></span></a> (Self-Service Agent).</p>
+        <p>Previously ML Engineering Intern @ <a class="fx-link" href="https://www.workday.com" target="_blank" rel="noreferrer"><img src="assets/logos/workday.png" alt="" width="15" height="15" class="org-mark org-mark--color" />Workday<span class="fx-burst fx-workday" aria-hidden="true"><svg style="animation-delay:0.62s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M3 10a5 5 0 0 1 10 0" /></svg><svg style="animation-delay:0.89s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><rect x="2.5" y="3.5" width="4" height="4" rx="1" /><rect x="9.5" y="8.5" width="4" height="4" rx="1" /><path d="M6.5 5.5h3v3" /></svg><svg style="animation-delay:1.16s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M9 1.8 4 9h4l-1 5.2L12 7H8l1-5.2Z" /></svg><svg style="animation-delay:1.43s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M3 10a5 5 0 0 1 10 0" /></svg><svg style="animation-delay:1.70s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><rect x="2.5" y="3.5" width="4" height="4" rx="1" /><rect x="9.5" y="8.5" width="4" height="4" rx="1" /><path d="M6.5 5.5h3v3" /></svg><svg style="animation-delay:1.97s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M9 1.8 4 9h4l-1 5.2L12 7H8l1-5.2Z" /></svg></span></a>.</p>
 
         <p class="bio-earlier">Earlier @ <a href="https://www.bloombergindustry.com" target="_blank" rel="noreferrer"><img src="assets/logos/bloomberg-industry.jpg" alt="" width="12" height="12" class="org-mark org-mark--sm" />Bloomberg Regology</a>, <a href="https://med.stanford.edu" target="_blank" rel="noreferrer"><img src="assets/logos/stanford.png" alt="" width="12" height="12" class="org-mark org-mark--sm" />Stanford Medicine</a>.</p>
 
-        <p>Studying Math &amp; Statistics at <a class="fx-link" href="https://www.utexas.edu" target="_blank" rel="noreferrer"><img src="assets/logos/utexas.png" alt="" width="15" height="15" class="org-mark org-mark--color" />UT Austin<span class="fx-burst fx-math" aria-hidden="true"><span style="animation-delay:0.62s">&epsilon;</span><span style="animation-delay:0.89s">&forall;</span><span style="animation-delay:1.16s">&delta;</span><span style="animation-delay:1.43s">&sum;</span><span style="animation-delay:1.70s">&exist;</span><span style="animation-delay:1.97s">&int;</span></span></a>.</p>
+        <p>Studying Math &amp; Data Science at <a class="fx-link" href="https://www.utexas.edu" target="_blank" rel="noreferrer"><img src="assets/logos/utexas.png" alt="" width="15" height="15" class="org-mark org-mark--color" />UT Austin<span class="fx-burst fx-math" aria-hidden="true"><span style="animation-delay:0.62s">&epsilon;</span><span style="animation-delay:0.89s">&forall;</span><span style="animation-delay:1.16s">&delta;</span><span style="animation-delay:1.43s">&sum;</span><span style="animation-delay:1.70s">&exist;</span><span style="animation-delay:1.97s">&int;</span></span></a>.</p>
 
-        <p>Into frontier AI (RL, LLMs, physical intelligence), <a href="https://letterboxd.com/pranavb21/" target="_blank" rel="noreferrer">films</a> &amp; <a href="https://www.instagram.com/belli.cam/" target="_blank" rel="noreferrer">film photos</a>.</p>
+        <p class="interest-line">Into <span id="interest-rotator">frontier AI (RL, LLMs, physical intelligence).</span><button type="button" class="interest-caret egg-trigger egg-trigger--caret" data-egg-id="caret" data-egg-mode="hyper" aria-label="Terminal cursor — click for a hidden surprise"></button></p>
       </section>
 
       <section class="section-block" id="projects" aria-labelledby="projects-heading">
@@ -57,7 +131,7 @@
             <div class="work-row">
               <div class="work-copy">
                 <a href="projects/strikerl.html">StrikeRL</a>
-                <span class="work-tags">Reinforcement Learning, Humanoid Control, MuJoCo / JAX</span>
+                <span class="work-tags">Reinforcement Learning, Humanoid Control, <button type="button" class="egg-trigger egg-trigger--physics" data-egg-id="mujoco" data-egg-mode="chaos" aria-label="MuJoCo physics — click for a hidden surprise">MuJoCo</button> / JAX</span>
               </div>
               <button
                 type="button"
@@ -115,18 +189,6 @@
 
       <div id="music-mount" class="music-mount"></div>
 
-      <footer class="contact-bar">
-        <a href="https://linkedin.com/in/pranav-belligundu/" target="_blank" rel="noreferrer">LinkedIn</a>
-        <a href="https://github.com/pranav-B21" target="_blank" rel="noreferrer">GitHub</a>
-        <a href="https://x.com/pranavbel" target="_blank" rel="noreferrer">X</a>
-        <a href="Pranav_Belligundu_Resume_ML.pdf" target="_blank" rel="noreferrer">Resume</a>
-        <a href="https://letterboxd.com/pranavb21/" target="_blank" rel="noreferrer">Letterboxd</a>
-        <a href="https://www.instagram.com/belli.cam/" target="_blank" rel="noreferrer">@belli.cam</a>
-        <p class="contact-email">
-          Email: <a href="mailto:pranav.belligundu@utexas.edu">pranav.belligundu [at] utexas [dot] edu</a>
-        </p>
-      </footer>
-
       <section id="visitor-map-mount" class="visitor-section" aria-labelledby="visitors-heading"></section>
     </main>
   </div>
@@ -146,8 +208,10 @@
   <script src="assets/js/site-config.js"></script>
   <script src="assets/js/analytics.js"></script>
   <script src="assets/js/theme.js"></script>
+  <script src="assets/js/interests-rotator.js"></script>
   <script src="assets/js/scene-data.js"></script>
   <script src="assets/js/grid-physics.js"></script>
+  <script src="assets/js/name-egg.js"></script>
   <script src="assets/js/music-card.js"></script>
   <script src="assets/js/visitor-map.js"></script>
   <script src="assets/js/gallery-modal.js"></script>

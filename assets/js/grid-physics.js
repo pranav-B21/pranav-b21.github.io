@@ -6,7 +6,7 @@
 
   const motionBtn = document.getElementById("motion-toggle");
   const showSculptures = canvas.dataset.sculptures === "true";
-  const scenes = showSculptures ? window.PB_SCENES : null;
+  const rawScenes = showSculptures ? window.PB_SCENES : null;
 
   const MOTION_KEY = "pb-motion-paused";
   const reducedMotion =
@@ -41,6 +41,7 @@
   let viewH = 0;
   let anchorX = 0;
   let anchorY = 0;
+  let readCenter = 0;
   let cols = 0;
   let rows = 0;
   let offsetXGrid = 0;
@@ -61,6 +62,8 @@
     smoothY: -9999,
     prevX: -9999,
     prevY: -9999,
+    vx: 0,
+    vy: 0,
     strength: 0,
   };
 
@@ -75,23 +78,6 @@
     nextHeight = new Float32Array(count);
     projX = new Float32Array(count);
     projY = new Float32Array(count);
-  }
-
-  function resize() {
-    viewW = window.innerWidth;
-    viewH = window.innerHeight;
-    const colEl = document.querySelector(".reading-col");
-    const rect = colEl ? colEl.getBoundingClientRect() : null;
-    anchorX = rect ? rect.left : (viewW - 650) / 2;
-    anchorY = rect ? rect.top : 60;
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.max(1, Math.floor(viewW * dpr));
-    canvas.height = Math.max(1, Math.floor(viewH * dpr));
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    allocateGrid();
-    renderFrame(elapsed);
   }
 
   function injectPulse(px, py, radius, impulse) {
@@ -118,9 +104,8 @@
 
   function stepPhysics(dt) {
     if (!cols || !rows) return;
-    const step = Math.min(dt, 0.032) * 60; // normalized to 60 Hz steps
+    const step = Math.min(dt, 0.032) * 60;
 
-    // Smooth pointer engagement & position
     const targetStrength = pointer.active ? 1 : 0;
     pointer.strength += (targetStrength - pointer.strength) * Math.min(1, 0.16 * step);
     if (pointer.active) {
@@ -129,14 +114,18 @@
         pointer.smoothY = pointer.y;
         pointer.prevX = pointer.x;
         pointer.prevY = pointer.y;
+        pointer.vx = 0;
+        pointer.vy = 0;
       } else {
         pointer.smoothX += (pointer.x - pointer.smoothX) * Math.min(1, 0.34 * step);
         pointer.smoothY += (pointer.y - pointer.smoothY) * Math.min(1, 0.34 * step);
       }
 
-      // Inject subtle traveling ripple wake proportional to cursor velocity
       const vx = pointer.smoothX - pointer.prevX;
       const vy = pointer.smoothY - pointer.prevY;
+      pointer.vx = vx / Math.max(dt, 0.008);
+      pointer.vy = vy / Math.max(dt, 0.008);
+
       const speed = Math.hypot(vx, vy);
       if (speed > 1.4) {
         const clamped = Math.min(speed, 20);
@@ -144,6 +133,9 @@
       }
       pointer.prevX = pointer.smoothX;
       pointer.prevY = pointer.smoothY;
+    } else {
+      pointer.vx *= 0.85;
+      pointer.vy *= 0.85;
     }
 
     const waveK = 0.16;
@@ -188,7 +180,6 @@
       }
     }
 
-    // Swap height buffers
     const swap = height;
     height = nextHeight;
     nextHeight = swap;
@@ -207,7 +198,6 @@
     if (!cols || !rows) return;
     const dark = isDark();
 
-    // Project every vertex with 3D perspective inward pinch + vertical relief
     const focalX = pointer.smoothX > -4000 ? pointer.smoothX : viewW * 0.5;
     const focalY = pointer.smoothY > -4000 ? pointer.smoothY : viewH * 0.5;
 
@@ -222,7 +212,6 @@
           projX[idx] = gx;
           projY[idx] = gy;
         } else {
-          // Depressed vertices pinch inward toward the depth axis and sink subtly in Y
           const persp = 1 / (1 - z * 0.0038);
           projX[idx] = focalX + (gx - focalX) * persp;
           projY[idx] = focalY + (gy - focalY) * persp - z * 0.44;
@@ -230,7 +219,7 @@
       }
     }
 
-    // 1. Directional 3D surface shading on deformed facets (gives subtle concave depth)
+    // 1. Directional 3D surface shading on deformed facets
     for (let r = 1; r < rows - 2; r++) {
       const rowOff = r * cols;
       for (let c = 1; c < cols - 2; c++) {
@@ -249,21 +238,18 @@
         const energy = Math.abs(avgZ) * 0.04 + Math.hypot(dzdx, dzdy) * 0.12;
         if (energy < 0.055) continue;
 
-        // Key light from top-left (-0.58, -0.68, 0.45)
         const invLen = 1 / Math.hypot(-dzdx, -dzdy, 10.5);
         const nx = -dzdx * invLen;
         const ny = -dzdy * invLen;
-        const shade = nx * -0.62 + ny * -0.72; // >0 lit inner wall, <0 shadowed inner wall
+        const shade = nx * -0.62 + ny * -0.72;
 
         const depthAlpha = Math.min(dark ? 0.11 : 0.065, energy * (dark ? 0.085 : 0.05));
         if (shade < -0.02) {
-          // Shadowed wall + bowl depth
           const a = Math.min(dark ? 0.14 : 0.07, depthAlpha + Math.abs(shade) * (dark ? 0.10 : 0.055));
           ctx.fillStyle = dark
             ? `rgba(4, 10, 20, ${a.toFixed(3)})`
             : `rgba(52, 74, 99, ${a.toFixed(3)})`;
         } else {
-          // Subtle lit opposite slope / ripple crest sheen
           const a = Math.min(dark ? 0.09 : 0.055, shade * (dark ? 0.11 : 0.065) + depthAlpha * 0.3);
           ctx.fillStyle = dark
             ? `rgba(142, 188, 236, ${a.toFixed(3)})`
@@ -280,7 +266,7 @@
       }
     }
 
-    // 2. Quiet undisturbed base grid (batched single stroke)
+    // 2. Quiet undisturbed base grid
     ctx.lineWidth = 1;
     ctx.strokeStyle = dark ? "rgba(130, 162, 198, 0.08)" : "rgba(106, 125, 148, 0.068)";
     ctx.beginPath();
@@ -307,7 +293,7 @@
     }
     ctx.stroke();
 
-    // 3. Highlighted displaced grid segments (accentuates the 3D divot & traveling wave rings)
+    // 3. Highlighted displaced grid segments
     for (let r = 0; r < rows; r++) {
       const rowOff = r * cols;
       for (let c = 0; c < cols - 1; c++) {
@@ -347,98 +333,995 @@
   }
 
   // ==========================================================================
-  // Custom 3D-Shaded Margin ASCII Sculptures (react gently to surface waves)
+  // Floating ASCII Figures (Strictly Max 2 On-Screen) & Modular Easter Egg Engine
   // ==========================================================================
-  function drawSculptures(t) {
-    if (!scenes || !scenes.left?.length || !scenes.right?.length) return;
-    const dark = isDark();
+  const MAX_BODIES = 2;
+  const EASTER_MODES = ["chaos", "hyper", "explode", "cursor"];
+  const MODE_LABELS = {
+    chaos: "chaos physics",
+    hyper: "hyper morph",
+    explode: "ascii shatter",
+    cursor: "cursor vortex",
+  };
+  const MODE_DURATION = 14.0;
 
-    ctx.textBaseline = "top";
-    const marginInset = -36;
-    const clampX = (x, cell) => Math.max(marginInset, Math.min(x, viewW - 96 * cell - marginInset));
-
-    const motifs = [
-      { x: clampX(anchorX + 485, 3.7), y: anchorY + 445, cell: 3.7, alpha: dark ? 0.56 : 0.62, phase: 7, list: scenes.right },
-      { x: clampX(anchorX - 205, 3.3), y: anchorY + 110, cell: 3.3, alpha: dark ? 0.36 : 0.38, phase: 31, list: scenes.left },
+  // Preprocess all scenes (3D-shaded sculptures + curated Mozz line-art figures)
+  const scenePool = [];
+  if (rawScenes) {
+    const combined = [
+      ...(rawScenes.left || []),
+      ...(rawScenes.right || []),
+      ...(rawScenes.mozz || []),
     ];
 
-    const glyphRGB = dark ? "150,184,220" : "58,79,106";
+    for (const s of combined) {
+      if (!s || !Array.isArray(s.rows)) continue;
+      const rowCount = s.rows.length;
+      let colCount = 0;
+      let minX = Infinity;
+      let maxX = -1;
+      let minY = Infinity;
+      let maxY = -1;
+      const glyphs = [];
+
+      for (let y = 0; y < rowCount; y++) {
+        const row = s.rows[y] || "";
+        if (row.length > colCount) colCount = row.length;
+        for (let x = 0; x < row.length; x++) {
+          const ch = row[x];
+          if (ch && ch !== " ") {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+            glyphs.push({ x, y, ch });
+          }
+        }
+      }
+      if (!glyphs.length) continue;
+
+      const isLine = s.style === "line";
+      const lineRatio = isLine ? 1.65 : 1.5;
+      const centerX = (minX + maxX + 1) * 0.5;
+      const centerY = (minY + maxY + 1) * 0.5;
+      const spanW = maxX - minX + 1;
+      const spanH = (maxY - minY + 1) * lineRatio;
+
+      // Target consistent visual footprint (~260-325px) across both dense 3D & Mozz line art
+      const baseCell = isLine
+        ? Math.max(4.2, Math.min(6.3, 295 / Math.max(spanW, spanH)))
+        : 3.6;
+
+      scenePool.push({
+        name: s.name || "Figure",
+        style: isLine ? "line" : "shaded",
+        artist: s.artist || null,
+        rows: s.rows,
+        rowCount,
+        colCount,
+        glyphs,
+        minX,
+        maxX,
+        minY,
+        maxY,
+        centerX,
+        centerY,
+        spanW,
+        spanH,
+        lineRatio,
+        baseCell,
+        alphaBoost: isLine ? 1.28 : 1.0,
+        pixelRadius: Math.max(spanW * baseCell, spanH * baseCell) * 0.44,
+      });
+    }
+  }
+
+  let spriteTheme = null;
+  let spriteCache = new Map();
+
+  function invalidateSprites() {
+    spriteTheme = null;
+    spriteCache.clear();
+  }
+
+  function getSprite(sceneIdx) {
+    const dark = isDark();
+    const themeKey = dark ? "dark" : "light";
+    if (spriteTheme !== themeKey) {
+      spriteTheme = themeKey;
+      spriteCache.clear();
+    }
+    if (spriteCache.has(sceneIdx)) return spriteCache.get(sceneIdx);
+
+    const scene = scenePool[sceneIdx];
+    if (!scene) return null;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cell = scene.baseCell;
+    const rowH = cell * scene.lineRatio;
+    const pad = 8;
+    const w = Math.ceil(scene.colCount * cell + pad * 2);
+    const h = Math.ceil(scene.rowCount * rowH + pad * 2);
+
+    const off = document.createElement("canvas");
+    off.width = Math.max(1, Math.ceil(w * dpr));
+    off.height = Math.max(1, Math.ceil(h * dpr));
+    const octx = off.getContext("2d");
+    octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    octx.textBaseline = "top";
+
+    const glyphRGB = dark ? "156,190,226" : "56,77,104";
+    const tileRGB = dark ? "120,158,198" : "106,125,148";
+
+    if (scene.style === "line") {
+      octx.font = `${(cell * 1.66).toFixed(2)}px Menlo, "JetBrains Mono", monospace`;
+      octx.fillStyle = `rgba(${glyphRGB}, 1)`;
+      for (let i = 0; i < scene.glyphs.length; i++) {
+        const g = scene.glyphs[i];
+        octx.fillText(g.ch, pad + g.x * cell, pad + g.y * rowH);
+      }
+    } else {
+      octx.font = `${(cell * 1.6).toFixed(2)}px monospace`;
+      octx.fillStyle = `rgba(${tileRGB}, 0.13)`;
+      for (let i = 0; i < scene.glyphs.length; i++) {
+        const g = scene.glyphs[i];
+        octx.fillRect(pad + g.x * cell, pad + g.y * rowH, cell, rowH);
+      }
+      octx.fillStyle = `rgba(${glyphRGB}, 1)`;
+      for (let i = 0; i < scene.glyphs.length; i++) {
+        const g = scene.glyphs[i];
+        octx.fillText(g.ch, pad + g.x * cell, pad + g.y * rowH);
+      }
+    }
+
+    const entry = {
+      canvas: off,
+      width: w,
+      height: h,
+      pad,
+      anchorX: pad + scene.centerX * cell,
+      anchorY: pad + scene.centerY * rowH,
+    };
+    spriteCache.set(sceneIdx, entry);
+    return entry;
+  }
+
+  function shuffle(arr) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
+    }
+    return out;
+  }
+
+  function randRange(min, max) {
+    return min + Math.random() * (max - min);
+  }
+
+  // Strictly max 2 floating figure bodies
+  let bodies = [];
+  let nextBodyId = 1;
+
+  const eggState = {
+    mode: null, // "chaos" | "hyper" | "explode" | "cursor" | null
+    lastMode: null,
+    timer: 0,
+    duration: MODE_DURATION,
+    repelTimer: 0,
+    particles: [],
+    reassembled: false,
+    rippleCooldown: 0,
+  };
+
+  function makeRotationOrder(startIdx) {
+    const rest = scenePool.map((_, i) => i).filter((i) => i !== startIdx);
+    return [startIdx, ...shuffle(rest)];
+  }
+
+  function getActiveScenePair(body) {
+    const len = body.order.length;
+    const period = eggState.mode === "hyper" ? 2.15 : body.period;
+    const idx = Math.floor(body.morphClock / period) % len;
+    const nextIdx = (idx + 1) % len;
+    body.sceneCursor = idx;
+    const localT = body.morphClock % period;
+    const morphWindow = eggState.mode === "hyper" ? 0.85 : Math.min(2.4, period * 0.22);
+    const morph = Math.max(0, Math.min(1, (localT - (period - morphWindow)) / morphWindow));
+    return {
+      currentIdx: body.order[idx],
+      nextIdx: body.order[nextIdx],
+      current: scenePool[body.order[idx]],
+      next: scenePool[body.order[nextIdx]],
+      morph,
+    };
+  }
+
+  function viewportScale() {
+    return Math.max(0.62, Math.min(1, viewW / 680));
+  }
+
+  function bodyRadius(body) {
+    const scene = scenePool[body.order[body.sceneCursor % body.order.length]];
+    return (scene ? scene.pixelRadius : 115) * body.sizeScale * body.scale * viewportScale();
+  }
+
+  function pickRandomPoint(radius, existingBodies) {
+    const padX = Math.min(viewW * 0.36, Math.max(54, radius * 0.72));
+    const padY = Math.min(viewH * 0.36, Math.max(54, radius * 0.72));
+    const minDist = Math.min(viewW, viewH) * 0.38;
+
+    let bestX = randRange(padX, Math.max(padX + 1, viewW - padX));
+    let bestY = randRange(padY, Math.max(padY + 1, viewH - padY));
+    let bestScore = -1;
+
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const x = randRange(padX, Math.max(padX + 1, viewW - padX));
+      const y = randRange(padY, Math.max(padY + 1, viewH - padY));
+      let nearest = Infinity;
+      for (const other of existingBodies) {
+        const d = Math.hypot(x - other.x, y - other.y);
+        if (d < nearest) nearest = d;
+      }
+      if (nearest >= minDist) return { x, y };
+      if (nearest > bestScore) {
+        bestScore = nearest;
+        bestX = x;
+        bestY = y;
+      }
+    }
+    return { x: bestX, y: bestY };
+  }
+
+  function createBody(opts = {}) {
+    const startIdx =
+      typeof opts.sceneIdx === "number"
+        ? opts.sceneIdx % scenePool.length
+        : Math.floor(Math.random() * scenePool.length);
+    const sizeScale = opts.sizeScale ?? randRange(0.88, 1.04);
+    const scene = scenePool[startIdx];
+    const approxR = (scene ? scene.pixelRadius : 115) * sizeScale;
+    const pos =
+      typeof opts.x === "number" && typeof opts.y === "number"
+        ? { x: opts.x, y: opts.y }
+        : pickRandomPoint(approxR, bodies);
+
+    const angle = randRange(0, Math.PI * 2);
+    const speed = opts.speed ?? randRange(13, 22);
+
+    return {
+      id: nextBodyId++,
+      x: pos.x,
+      y: pos.y,
+      vx: opts.vx ?? Math.cos(angle) * speed,
+      vy: opts.vy ?? Math.sin(angle) * speed,
+      rot: opts.rot ?? 0,
+      vRot: opts.vRot ?? 0,
+      sizeScale,
+      alpha: opts.alpha ?? randRange(0.44, 0.56),
+      scale: opts.scale ?? 1,
+      targetScale: opts.targetScale ?? 1,
+      order: Array.isArray(opts.order) && opts.order.length ? opts.order : makeRotationOrder(startIdx),
+      sceneCursor: 0,
+      morphClock: opts.morphClock ?? randRange(0, 9),
+      period: opts.period ?? randRange(11.5, 14.5),
+      bobPhase: randRange(0, Math.PI * 2),
+      bobFreq: randRange(0.42, 0.7),
+      bobAmp: randRange(5, 10),
+      orbitAngle: randRange(0, Math.PI * 2),
+      orbitRadius: randRange(82, 132),
+      orbitSpeed: (Math.random() < 0.5 ? -1 : 1) * randRange(1.8, 2.5),
+      trail: [],
+    };
+  }
+
+  function initSculptures() {
+    if (!showSculptures || !scenePool.length) return;
+    bodies = [];
+    const picks = shuffle(scenePool.map((_, i) => i));
+    const half = Math.max(1, Math.ceil(picks.length / MAX_BODIES));
+    for (let i = 0; i < MAX_BODIES; i++) {
+      const playlist = picks.slice(i * half, (i + 1) * half);
+      const order = playlist.length ? playlist : picks;
+      bodies.push(
+        createBody({
+          sceneIdx: order[0],
+          order,
+          sizeScale: i === 0 ? randRange(0.95, 1.05) : randRange(0.84, 0.94),
+          alpha: i === 0 ? 0.55 : 0.44,
+          morphClock: i * 5.2,
+        })
+      );
+    }
+  }
+
+  function clampBodyToViewport(body) {
+    const r = Math.min(Math.min(viewW, viewH) * 0.35, bodyRadius(body) * 0.62);
+    body.x = Math.max(r, Math.min(viewW - r, body.x));
+    body.y = Math.max(r, Math.min(viewH - r, body.y));
+  }
+
+  // ==========================================================================
+  // Easter Egg Activators (Always Respecting Max 2 Objects!)
+  // ==========================================================================
+  function spawnExplodeParticles(origin) {
+    const ox = origin ? origin.x : viewW * 0.5;
+    const oy = origin ? origin.y : viewH * 0.2;
+    const particles = [];
+    const maxTotal = 440;
+    const perBodyCap = Math.max(120, Math.floor(maxTotal / Math.max(1, bodies.length)));
+
+    for (const b of bodies) {
+      const { current } = getActiveScenePair(b);
+      if (!current) continue;
+      const glyphs = current.glyphs;
+      const step = Math.max(1, Math.floor(glyphs.length / perBodyCap));
+      const cosR = Math.cos(b.rot);
+      const sinR = Math.sin(b.rot);
+      const cell = current.baseCell * b.sizeScale * b.scale * viewportScale();
+      const rowH = cell * current.lineRatio;
+
+      for (let i = 0; i < glyphs.length; i += step) {
+        const g = glyphs[i];
+        const lx = (g.x - current.centerX) * cell;
+        const ly = (g.y - current.centerY) * rowH;
+        const wx = b.x + lx * cosR - ly * sinR;
+        const wy = b.y + lx * sinR + ly * cosR;
+
+        const dxC = wx - b.x;
+        const dyC = wy - b.y;
+        const distC = Math.hypot(dxC, dyC) || 1;
+        const dxO = wx - ox;
+        const dyO = wy - oy;
+        const distO = Math.hypot(dxO, dyO) || 1;
+
+        const burstSpeed = randRange(170, 470);
+        const eggKick = randRange(95, 240);
+
+        particles.push({
+          ch: g.ch,
+          x: wx,
+          y: wy,
+          vx: (dxC / distC) * burstSpeed + (dxO / distO) * eggKick + randRange(-80, 80),
+          vy: (dyC / distC) * burstSpeed + (dyO / distO) * eggKick + randRange(-110, 60),
+          rot: randRange(0, Math.PI * 2),
+          vRot: randRange(-9, 9),
+          size: Math.max(8, cell * (current.style === "line" ? 1.7 : 2.1)),
+          alpha: Math.min(0.95, b.alpha * current.alphaBoost * 1.3),
+          bodyId: b.id,
+          relX: lx,
+          relY: ly,
+        });
+      }
+    }
+
+    // Add a handful of spark glyphs bursting from the egg
+    for (let k = 0; k < 24; k++) {
+      const ang = (k / 24) * Math.PI * 2 + randRange(-0.15, 0.15);
+      const spd = randRange(180, 460);
+      particles.push({
+        ch: "01@#*%?:"[k % 8],
+        x: ox,
+        y: oy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        rot: randRange(0, Math.PI * 2),
+        vRot: randRange(-11, 11),
+        size: randRange(9, 13),
+        alpha: 0.85,
+        bodyId: null,
+        relX: 0,
+        relY: 0,
+      });
+    }
+
+    // Pick fresh separated landing zones for the 2 bodies on reassembly
+    const placed = [];
+    for (const b of bodies) {
+      const p = pickRandomPoint(bodyRadius(b), placed);
+      b.x = p.x;
+      b.y = p.y;
+      b.rot = 0;
+      b.vRot = 0;
+      placed.push(b);
+    }
+
+    eggState.particles = particles;
+    eggState.reassembled = false;
+  }
+
+  function startMode(mode, origin) {
+    if (!showSculptures || !scenePool.length) return null;
+
+    // Normalize legacy alias if external callers pass "swarm"
+    const resolved = mode === "swarm" ? "hyper" : mode;
+
+    // Enforce strict max 2 bodies
+    if (bodies.length > MAX_BODIES) bodies.length = MAX_BODIES;
+    for (const b of bodies) {
+      b.targetScale = 1;
+      b.scale = 1;
+      b.trail.length = 0;
+    }
+
+    eggState.particles = [];
+    eggState.reassembled = false;
+    eggState.mode = resolved;
+    eggState.lastMode = resolved;
+    eggState.timer = 0;
+    eggState.duration = MODE_DURATION;
+    eggState.repelTimer = 0;
+    eggState.rippleCooldown = 0;
+
+    const ox = origin && Number.isFinite(origin.x) ? origin.x : viewW * 0.5;
+    const oy = origin && Number.isFinite(origin.y) ? origin.y : viewH * 0.25;
+
+    injectPulse(ox, oy, 145, -10.5);
+
+    if (resolved === "chaos") {
+      // Launch the 2 existing figures into lively physics collisions & bounces
+      for (const b of bodies) {
+        const dx = b.x - ox;
+        const dy = b.y - oy;
+        const d = Math.hypot(dx, dy) || 1;
+        b.vx = (dx / d) * randRange(360, 540) + randRange(-140, 140);
+        b.vy = (dy / d) * randRange(240, 400) - randRange(200, 340);
+        b.vRot = randRange(-4.8, 4.8);
+      }
+    } else if (resolved === "hyper") {
+      // Fast-drifting rapid morph showcase through the 24-figure gallery (still max 2!)
+      for (const b of bodies) {
+        const ang = randRange(0, Math.PI * 2);
+        const spd = randRange(135, 195);
+        b.vx = Math.cos(ang) * spd;
+        b.vy = Math.sin(ang) * spd;
+        b.morphClock = randRange(0, 2.15);
+      }
+    } else if (resolved === "explode") {
+      spawnExplodeParticles({ x: ox, y: oy });
+    } else if (resolved === "cursor") {
+      // The 2 figures orbit & chase opposite sides of the cursor
+      bodies.forEach((b, idx) => {
+        b.orbitAngle = idx * Math.PI + randRange(-0.2, 0.2);
+        b.orbitRadius = idx === 0 ? 86 : 126;
+        b.orbitSpeed = (idx === 0 ? 1 : -1) * randRange(2.0, 2.7);
+      });
+    }
+
+    renderFrame(elapsed);
+    return { mode: resolved, label: MODE_LABELS[resolved] || resolved };
+  }
+
+  function resetEasterEgg() {
+    eggState.mode = null;
+    eggState.timer = 0;
+    eggState.particles = [];
+    eggState.reassembled = false;
+    for (const b of bodies) b.trail.length = 0;
+  }
+
+  function triggerEasterEgg(requestedMode, origin) {
+    if (!showSculptures || !scenePool.length) return null;
+
+    if (paused) {
+      paused = false;
+      try {
+        localStorage.setItem(MOTION_KEY, "0");
+      } catch {}
+      syncMotionBtn();
+      startLoop();
+    }
+
+    let chosen = requestedMode === "swarm" ? "hyper" : requestedMode;
+    if (!chosen || !EASTER_MODES.includes(chosen)) {
+      const candidates = EASTER_MODES.filter((m) => m !== eggState.lastMode);
+      chosen = candidates[Math.floor(Math.random() * candidates.length)];
+    }
+
+    return startMode(chosen, origin);
+  }
+
+  // ==========================================================================
+  // Step Floating Figures & Active Mode Physics
+  // ==========================================================================
+  function stepSculptures(dt) {
+    if (!showSculptures || !bodies.length) return;
+
+    if (eggState.mode) {
+      eggState.timer += dt;
+      if (eggState.repelTimer > 0) eggState.repelTimer = Math.max(0, eggState.repelTimer - dt);
+      if (eggState.rippleCooldown > 0) eggState.rippleCooldown = Math.max(0, eggState.rippleCooldown - dt);
+
+      if (eggState.timer >= eggState.duration) {
+        eggState.mode = null;
+        eggState.particles = [];
+        for (const b of bodies) b.trail.length = 0;
+      }
+    }
+
+    // Mode: ASCII Shatter & Reassemble
+    if (eggState.mode === "explode") {
+      const reassembleStart = eggState.duration - 3.6;
+      const isReassembling = eggState.timer >= reassembleStart;
+      const bodyMap = new Map();
+      for (const b of bodies) bodyMap.set(b.id, b);
+
+      const px = pointer.active ? pointer.smoothX : -9999;
+      const py = pointer.active ? pointer.smoothY : -9999;
+      const pullProgress = isReassembling
+        ? Math.min(1, (eggState.timer - reassembleStart) / 3.0)
+        : 0;
+
+      for (let i = 0; i < eggState.particles.length; i++) {
+        const p = eggState.particles[i];
+        if (isReassembling && p.bodyId && bodyMap.has(p.bodyId)) {
+          const targetBody = bodyMap.get(p.bodyId);
+          const tx = targetBody.x + p.relX;
+          const ty = targetBody.y + p.relY;
+          const k = 4.5 + pullProgress * 18;
+          p.vx += (tx - p.x) * k * dt;
+          p.vy += (ty - p.y) * k * dt;
+          const damp = Math.pow(0.84, dt * 60);
+          p.vx *= damp;
+          p.vy *= damp;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot *= Math.pow(0.86, dt * 60);
+        } else {
+          const drag = Math.pow(0.986, dt * 60);
+          p.vx = (p.vx + Math.sin(elapsed * 1.4 + i * 0.37) * 28 * dt) * drag;
+          p.vy = (p.vy + Math.cos(elapsed * 1.2 + i * 0.51) * 24 * dt + 22 * dt) * drag;
+
+          if (px > -4000) {
+            const dx = p.x - px;
+            const dy = p.y - py;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < 120 * 120 && d2 > 1) {
+              const d = Math.sqrt(d2);
+              const force = (1 - d / 120) * 680 * dt;
+              p.vx += (dx / d) * force + pointer.vx * 0.08 * dt;
+              p.vy += (dy / d) * force + pointer.vy * 0.08 * dt;
+            }
+          }
+
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vRot * dt;
+
+          if (p.x < 8) { p.x = 8; p.vx = Math.abs(p.vx) * 0.78; }
+          else if (p.x > viewW - 8) { p.x = viewW - 8; p.vx = -Math.abs(p.vx) * 0.78; }
+          if (p.y < 8) { p.y = 8; p.vy = Math.abs(p.vy) * 0.78; }
+          else if (p.y > viewH - 8) { p.y = viewH - 8; p.vy = -Math.abs(p.vy) * 0.78; }
+
+          if (isReassembling && !p.bodyId) {
+            p.alpha = Math.max(0, p.alpha - dt * 0.9);
+          }
+        }
+      }
+
+      if (eggState.timer >= eggState.duration - 0.35 && !eggState.reassembled) {
+        eggState.reassembled = true;
+        for (const b of bodies) {
+          injectPulse(b.x, b.y, 90, -5.2);
+        }
+      }
+      return;
+    }
+
+    for (let i = 0; i < bodies.length; i++) {
+      const b = bodies[i];
+      b.morphClock += dt;
+      b.scale += (b.targetScale - b.scale) * Math.min(1, dt * 6.5);
+
+      const r = Math.max(42, Math.min(Math.min(viewW, viewH) * 0.32, bodyRadius(b) * 0.64));
+
+      if (eggState.mode === "chaos") {
+        b.vy += 360 * dt;
+
+        if (pointer.active && pointer.smoothX > -4000) {
+          const dx = b.x - pointer.smoothX;
+          const dy = b.y - pointer.smoothY;
+          const dist = Math.hypot(dx, dy);
+          const hitR = r + 40;
+          if (dist < hitR && dist > 0.1) {
+            const pSpeed = Math.hypot(pointer.vx, pointer.vy);
+            if (pSpeed > 80) {
+              b.vx += pointer.vx * 0.35 * Math.min(1, dt * 14);
+              b.vy += pointer.vy * 0.35 * Math.min(1, dt * 14) - 45 * dt;
+              b.vRot += pointer.vx * 0.008 * Math.min(1, dt * 12);
+            } else {
+              const push = (1 - dist / hitR) * 320 * dt;
+              b.vx += (dx / dist) * push;
+              b.vy += (dy / dist) * push;
+            }
+          }
+        }
+
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.rot += b.vRot * dt;
+        b.vRot *= Math.pow(0.992, dt * 60);
+
+        const bounce = 0.88;
+        let hit = false;
+        if (b.x < r) {
+          b.x = r;
+          b.vx = Math.abs(b.vx) * bounce;
+          b.vRot += b.vy * 0.004;
+          hit = true;
+        } else if (b.x > viewW - r) {
+          b.x = viewW - r;
+          b.vx = -Math.abs(b.vx) * bounce;
+          b.vRot -= b.vy * 0.004;
+          hit = true;
+        }
+        if (b.y < r) {
+          b.y = r;
+          b.vy = Math.abs(b.vy) * bounce;
+          hit = true;
+        } else if (b.y > viewH - r) {
+          b.y = viewH - r;
+          b.vy = -Math.abs(b.vy) * bounce;
+          if (Math.abs(b.vy) < 150) b.vy = -randRange(230, 360);
+          b.vRot += b.vx * 0.003;
+          hit = true;
+        }
+        if (hit && eggState.rippleCooldown <= 0) {
+          injectPulse(b.x, b.y, 82, -3.6);
+          eggState.rippleCooldown = 0.06;
+        }
+      } else if (eggState.mode === "hyper") {
+        // Lively swirling flight + rapid morphing across the 24-figure gallery
+        b.vx += Math.cos(elapsed * 0.9 + b.id * 1.7) * 85 * dt;
+        b.vy += Math.sin(elapsed * 0.8 + b.id * 2.1) * 85 * dt;
+
+        const spd = Math.hypot(b.vx, b.vy) || 1;
+        if (spd > 210) {
+          b.vx = (b.vx / spd) * 210;
+          b.vy = (b.vy / spd) * 210;
+        } else if (spd < 110) {
+          b.vx = (b.vx / spd) * 125;
+          b.vy = (b.vy / spd) * 125;
+        }
+
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.rot += (Math.sin(elapsed * 1.4 + b.bobPhase) * 0.14 - b.rot) * Math.min(1, dt * 4);
+
+        if (b.x < r) { b.x = r; b.vx = Math.abs(b.vx); }
+        else if (b.x > viewW - r) { b.x = viewW - r; b.vx = -Math.abs(b.vx); }
+        if (b.y < r) { b.y = r; b.vy = Math.abs(b.vy); }
+        else if (b.y > viewH - r) { b.y = viewH - r; b.vy = -Math.abs(b.vy); }
+
+        b.trail.push({ x: b.x, y: b.y });
+        if (b.trail.length > 10) b.trail.shift();
+      } else if (eggState.mode === "cursor") {
+        const targetX =
+          pointer.active && pointer.smoothX > -4000
+            ? pointer.smoothX
+            : viewW * 0.5 + Math.cos(elapsed * 1.1) * viewW * 0.28;
+        const targetY =
+          pointer.active && pointer.smoothY > -4000
+            ? pointer.smoothY
+            : viewH * 0.5 + Math.sin(elapsed * 1.55) * viewH * 0.26;
+
+        b.orbitAngle += b.orbitSpeed * dt;
+        const goalX = targetX + Math.cos(b.orbitAngle) * b.orbitRadius;
+        const goalY = targetY + Math.sin(b.orbitAngle) * b.orbitRadius;
+
+        if (eggState.repelTimer > 0) {
+          const dx = b.x - targetX;
+          const dy = b.y - targetY;
+          const dist = Math.hypot(dx, dy) || 1;
+          b.vx += (dx / dist) * 1650 * dt;
+          b.vy += (dy / dist) * 1650 * dt;
+        } else {
+          const dx = goalX - b.x;
+          const dy = goalY - b.y;
+          b.vx += dx * 9.5 * dt;
+          b.vy += dy * 9.5 * dt;
+        }
+
+        const damp = Math.pow(0.91, dt * 60);
+        b.vx *= damp;
+        b.vy *= damp;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+
+        const targetRot = Math.max(-0.55, Math.min(0.55, b.vx * 0.0012));
+        b.rot += (targetRot - b.rot) * Math.min(1, dt * 8);
+
+        if (b.x < r * 0.6) { b.x = r * 0.6; b.vx = Math.abs(b.vx) * 0.8; }
+        else if (b.x > viewW - r * 0.6) { b.x = viewW - r * 0.6; b.vx = -Math.abs(b.vx) * 0.8; }
+        if (b.y < r * 0.6) { b.y = r * 0.6; b.vy = Math.abs(b.vy) * 0.8; }
+        else if (b.y > viewH - r * 0.6) { b.y = viewH - r * 0.6; b.vy = -Math.abs(b.vy) * 0.8; }
+
+        if (eggState.rippleCooldown <= 0) {
+          const speed = Math.hypot(b.vx, b.vy);
+          if (speed > 75) {
+            injectPulse(b.x, b.y, 62, -Math.min(2.8, speed * 0.006));
+          }
+        }
+
+        b.trail.push({ x: b.x, y: b.y });
+        if (b.trail.length > 10) b.trail.shift();
+      } else {
+        // Default calm free-floating anywhere across the site
+        const spd = Math.hypot(b.vx, b.vy) || 1;
+        const targetSpd = 17;
+        if (spd > 28) {
+          const nextSpd = spd + (targetSpd - spd) * Math.min(1, dt * 2.4);
+          b.vx = (b.vx / spd) * nextSpd;
+          b.vy = (b.vy / spd) * nextSpd;
+        } else if (spd < 10) {
+          b.vx = (b.vx / spd) * 14;
+          b.vy = (b.vy / spd) * 14;
+        }
+
+        const wander = Math.sin(elapsed * 0.23 + b.bobPhase) * 0.14 * dt;
+        const cosW = Math.cos(wander);
+        const sinW = Math.sin(wander);
+        const nvx = b.vx * cosW - b.vy * sinW;
+        const nvy = b.vx * sinW + b.vy * cosW;
+        b.vx = nvx;
+        b.vy = nvy;
+
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+
+        b.rot *= Math.pow(0.92, dt * 60);
+        if (Math.abs(b.rot) < 0.002) b.rot = 0;
+
+        if (b.x < r) { b.x = r; b.vx = Math.abs(b.vx); }
+        else if (b.x > viewW - r) { b.x = viewW - r; b.vx = -Math.abs(b.vx); }
+        if (b.y < r) { b.y = r; b.vy = Math.abs(b.vy); }
+        else if (b.y > viewH - r) { b.y = viewH - r; b.vy = -Math.abs(b.vy); }
+      }
+    }
+
+    if (eggState.mode === "cursor" && eggState.rippleCooldown <= 0) {
+      eggState.rippleCooldown = 0.07;
+    }
+
+    // Pairwise collision / separation between the 2 figures
+    if (bodies.length === 2) {
+      const a = bodies[0];
+      const b = bodies[1];
+      const ra = bodyRadius(a) * 0.62;
+      const rb = bodyRadius(b) * 0.62;
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy) || 0.001;
+      const minDist = ra + rb;
+
+      if (dist < minDist) {
+        const nx = dx / dist;
+        const ny = dy / dist;
+        const overlap = minDist - dist;
+
+        if (eggState.mode === "chaos") {
+          a.x -= nx * overlap * 0.5;
+          a.y -= ny * overlap * 0.5;
+          b.x += nx * overlap * 0.5;
+          b.y += ny * overlap * 0.5;
+
+          const rvx = b.vx - a.vx;
+          const rvy = b.vy - a.vy;
+          const velAlongNormal = rvx * nx + rvy * ny;
+          if (velAlongNormal < 0) {
+            const e = 0.94;
+            const jImp = -(1 + e) * velAlongNormal * 0.5;
+            a.vx -= jImp * nx;
+            a.vy -= jImp * ny;
+            b.vx += jImp * nx;
+            b.vy += jImp * ny;
+
+            const tangentSpin = (rvx * -ny + rvy * nx) * 0.007;
+            a.vRot += tangentSpin;
+            b.vRot -= tangentSpin;
+
+            if (eggState.rippleCooldown <= 0) {
+              injectPulse((a.x + b.x) * 0.5, (a.y + b.y) * 0.5, 94, -4.5);
+              eggState.rippleCooldown = 0.06;
+            }
+          }
+        } else {
+          const strength = eggState.mode === "hyper" ? 95 : 28;
+          const push = (overlap / minDist) * strength * dt;
+          a.vx -= nx * push;
+          a.vy -= ny * push;
+          b.vx += nx * push;
+          b.vy += ny * push;
+        }
+      }
+    }
+  }
+
+  // ==========================================================================
+  // Render Floating Figures & Shattered ASCII Particles
+  // ==========================================================================
+  function drawMorphRing(cx, cy, radius, morph, pulse, ringRGB) {
+    ctx.save();
+    ctx.strokeStyle = `rgba(${ringRGB},${(pulse * 0.18).toFixed(3)})`;
+    ctx.lineWidth = 0.7;
+    ctx.setLineDash([2, 8]);
+    ctx.lineDashOffset = -morph * 42;
+    const rx = radius * (1.08 + pulse * 0.12);
+    const ry = radius * 0.34;
+    for (const tilt of [-0.36, 0.36]) {
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, tilt, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.font = "8px monospace";
+    for (let k = 0; k < 16; k++) {
+      const ang = (k / 16) * Math.PI * 2 + morph * 2;
+      ctx.fillStyle = `rgba(${ringRGB},${(pulse * 0.24).toFixed(3)})`;
+      ctx.fillText(k % 2 ? "1" : "0", cx + Math.cos(ang) * rx * 1.06, cy + Math.sin(ang) * ry * 1.35);
+    }
+    ctx.restore();
+  }
+
+  function drawSculptures(t) {
+    if (!scenePool.length) return;
+    const dark = isDark();
+    const glyphRGB = dark ? "156,190,226" : "56,77,104";
     const tileRGB = dark ? "120,158,198" : "106,125,148";
     const ringRGB = dark ? "138,176,216" : "100,127,157";
 
-    for (const motif of motifs) {
-      const list = motif.list;
-      const driftX = Math.sin(t * 0.05 + motif.phase) * 11 + Math.sin(t * 0.024 + motif.phase * 2) * 6;
-      const driftY = Math.sin(t * 0.04 + motif.phase * 0.7) * 8;
-
-      const clock = Math.max(0, Number.isFinite(t) ? t : 0);
-      const period = 11.5;
-      const idx = Math.floor(clock / period) % list.length;
-      const nextIdx = (idx + 1) % list.length;
-      const current = list[idx];
-      const next = list[nextIdx];
-      if (!current?.rows || !next?.rows) continue;
-
-      const morph = Math.max(0, Math.min(1, ((clock % period) - 9.0) / 2.5));
-      const pulse = Math.sin(morph * Math.PI);
-      const cell = motif.cell;
-
-      if (morph > 0) {
-        const cx = motif.x + driftX + 48 * cell;
-        const cy = motif.y + driftY + 48 * cell;
+    // Explode mode: draw scattered tumbling ASCII characters
+    if (eggState.mode === "explode" && !eggState.reassembled) {
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (let i = 0; i < eggState.particles.length; i++) {
+        const p = eggState.particles[i];
+        if (p.alpha <= 0.01) continue;
+        const distFromCenter = Math.abs(p.x - readCenter);
+        const legibility = 0.42 + Math.min(0.58, Math.max(0, (distFromCenter - 250) / 140));
+        const a = p.alpha * legibility;
         ctx.save();
-        ctx.strokeStyle = `rgba(${ringRGB},${(pulse * 0.16).toFixed(3)})`;
-        ctx.lineWidth = 0.65;
-        ctx.setLineDash([2, 8]);
-        ctx.lineDashOffset = -morph * 42;
-        for (const tilt of [-0.36, 0.36]) {
-          ctx.beginPath();
-          ctx.ellipse(cx, cy, cell * (40 + pulse * 4), cell * 12, tilt, 0, Math.PI * 2);
-          ctx.stroke();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.font = `${p.size.toFixed(1)}px Menlo, "JetBrains Mono", monospace`;
+        ctx.fillStyle = `rgba(${glyphRGB},${a.toFixed(3)})`;
+        ctx.fillText(p.ch, 0, 0);
+        ctx.restore();
+      }
+      ctx.restore();
+      return;
+    }
+
+    ctx.textBaseline = "top";
+
+    for (let i = 0; i < bodies.length; i++) {
+      const body = bodies[i];
+      const { currentIdx, nextIdx, current, next, morph } = getActiveScenePair(body);
+      if (!current || !next) continue;
+
+      const bobX =
+        eggState.mode === "chaos" || eggState.mode === "cursor"
+          ? 0
+          : Math.sin(t * body.bobFreq * 0.65 + body.bobPhase) * (body.bobAmp * 0.7);
+      const bobY =
+        eggState.mode === "chaos" || eggState.mode === "cursor"
+          ? 0
+          : Math.sin(t * body.bobFreq + body.bobPhase * 1.3) * body.bobAmp;
+
+      const cx = body.x + bobX;
+      const cy = body.y + bobY;
+      const localZ = sampleDisplacement(cx, cy);
+      const drawY = cy - localZ * 0.22;
+
+      const pulse = Math.sin(morph * Math.PI);
+      const radius = bodyRadius(body);
+
+      if ((eggState.mode === "cursor" || eggState.mode === "hyper") && body.trail.length > 2) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(${ringRGB}, ${dark ? 0.14 : 0.11})`;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 6]);
+        ctx.beginPath();
+        ctx.moveTo(body.trail[0].x, body.trail[0].y);
+        for (let k = 1; k < body.trail.length; k++) {
+          ctx.lineTo(body.trail[k].x, body.trail[k].y);
         }
-        ctx.font = "8px monospace";
-        for (let k = 0; k < 16; k++) {
-          const ang = (k / 16) * Math.PI * 2 + morph * 2;
-          ctx.fillStyle = `rgba(${ringRGB},${(pulse * 0.22).toFixed(3)})`;
-          ctx.fillText(k % 2 ? "1" : "0", cx + Math.cos(ang) * cell * 43, cy + Math.sin(ang) * cell * 17);
-        }
+        ctx.stroke();
         ctx.restore();
       }
 
-      ctx.font = `${cell * 1.6}px monospace`;
-      const readCenter = anchorX + 325;
+      if (morph > 0) {
+        drawMorphRing(cx, drawY, radius, morph, pulse, ringRGB);
+      }
 
-      for (let y = 0; y < 64; y++) {
-        const rowA = current.rows[y] || "";
-        const rowB = next.rows[y] || "";
-        for (let x = 0; x < 96; x++) {
-          const a = x < rowA.length ? rowA[x] : " ";
-          const b = x < rowB.length ? rowB[x] : " ";
-          const noise = ((x * 19 + y * 29) % 29) / 29;
-          const cut = 0.12 + (y / 64) * 0.62 + noise * 0.16;
-          let ch = morph > cut ? b : a;
-          const onEdge = morph > 0 && Math.abs(morph - cut) < 0.052;
-          if (onEdge && (a !== " " || b !== " ")) {
-            ch = "01:#"[(x + y) % 4];
+      const bothShaded =
+        current.style === "shaded" &&
+        next.style === "shaded" &&
+        current.rowCount === 64 &&
+        next.rowCount === 64;
+
+      const useDirectMorph =
+        morph > 0 && bothShaded && Math.abs(body.rot) < 0.02 && body.scale > 0.85;
+
+      if (useDirectMorph) {
+        const cell = current.baseCell * body.sizeScale * body.scale * viewportScale();
+        const originX = cx - current.centerX * cell;
+        const originY = cy - current.centerY * cell * 1.5;
+        ctx.font = `${cell * 1.6}px monospace`;
+
+        for (let y = 0; y < 64; y++) {
+          const rowA = current.rows[y] || "";
+          const rowB = next.rows[y] || "";
+          for (let x = 0; x < 96; x++) {
+            const a = x < rowA.length ? rowA[x] : " ";
+            const b = x < rowB.length ? rowB[x] : " ";
+            if (a === " " && b === " ") continue;
+            const noise = ((x * 19 + y * 29) % 29) / 29;
+            const cut = 0.12 + (y / 64) * 0.62 + noise * 0.16;
+            let ch = morph > cut ? b : a;
+            const onEdge = Math.abs(morph - cut) < 0.052;
+            if (onEdge) ch = "01:#"[(x + y) % 4];
+            if (ch === " ") continue;
+
+            const baseX = originX + x * cell;
+            const baseY = originY + y * cell * 1.5;
+            const z = sampleDisplacement(baseX, baseY);
+            const px = baseX;
+            const py = baseY - z * 0.15;
+
+            const distFromCenter = Math.abs(px - readCenter);
+            const legibility = 0.38 + Math.min(0.62, Math.max(0, (distFromCenter - 255) / 140));
+            const aVal = body.alpha * legibility * (onEdge ? 0.56 : 1 - pulse * 0.12);
+
+            ctx.fillStyle = `rgba(${tileRGB},${(aVal * 0.13).toFixed(3)})`;
+            ctx.fillRect(px, py, cell, cell * 1.5);
+            ctx.fillStyle = `rgba(${glyphRGB},${aVal.toFixed(3)})`;
+            ctx.fillText(ch, px, py);
           }
-          if (ch === " ") continue;
+        }
+      } else {
+        const distFromCenter = Math.abs(cx - readCenter);
+        const legibility = 0.38 + Math.min(0.62, Math.max(0, (distFromCenter - 235) / 155));
+        const scaleMult = body.sizeScale * body.scale * viewportScale();
 
-          const baseX = motif.x + driftX + x * cell;
-          const baseY = motif.y + driftY + y * cell * 1.5;
+        const drawSprite = (sceneIdx, sceneObj, alpha, clipMode) => {
+          if (alpha <= 0.005) return;
+          const sprite = getSprite(sceneIdx);
+          if (!sprite) return;
+          ctx.save();
+          ctx.translate(cx, drawY);
+          if (body.rot !== 0) ctx.rotate(body.rot);
 
-          // Couple gently with local 3D plane displacement under the cursor
-          const localZ = sampleDisplacement(baseX, baseY);
-          const px = baseX;
-          const py = baseY - localZ * 0.15;
+          const drawW = sprite.width * scaleMult;
+          const drawH = sprite.height * scaleMult;
+          const offX = -sprite.anchorX * scaleMult;
+          const offY = -sprite.anchorY * scaleMult;
 
-          const distFromCenter = Math.abs(px - readCenter);
-          const legibility = 0.40 + Math.min(0.60, Math.max(0, (distFromCenter - 260) / 140));
-          const aVal = motif.alpha * legibility * (onEdge ? 0.56 : 1 - pulse * 0.12);
+          // Smooth vertical scanline wipe during cross-style morphs
+          if (clipMode) {
+            const wipeY = offY + drawH * morph;
+            ctx.beginPath();
+            if (clipMode === "below") {
+              ctx.rect(offX - 4, wipeY, drawW + 8, offY + drawH - wipeY + 4);
+            } else {
+              ctx.rect(offX - 4, offY - 4, drawW + 8, wipeY - offY + 4);
+            }
+            ctx.clip();
+          }
 
-          ctx.fillStyle = `rgba(${tileRGB},${(aVal * 0.13).toFixed(3)})`;
-          ctx.fillRect(px, py, cell, cell * 1.5);
-          ctx.fillStyle = `rgba(${glyphRGB},${aVal.toFixed(3)})`;
-          ctx.fillText(ch, px, py);
+          ctx.globalAlpha = Math.max(0, Math.min(0.95, alpha * sceneObj.alphaBoost));
+          ctx.drawImage(sprite.canvas, offX, offY, drawW, drawH);
+          ctx.restore();
+        };
+
+        const baseAlpha = body.alpha * legibility;
+        if (morph > 0) {
+          drawSprite(currentIdx, current, baseAlpha * (1 - morph * 0.35), "below");
+          drawSprite(nextIdx, next, baseAlpha * (0.35 + morph * 0.65), "above");
+        } else {
+          drawSprite(currentIdx, current, baseAlpha, null);
         }
       }
     }
@@ -448,6 +1331,31 @@
     ctx.clearRect(0, 0, viewW, viewH);
     drawDeformedGrid();
     if (showSculptures) drawSculptures(t);
+  }
+
+  function resize() {
+    viewW = window.innerWidth;
+    viewH = window.innerHeight;
+    const colEl = document.querySelector(".reading-col");
+    const rect = colEl ? colEl.getBoundingClientRect() : null;
+    anchorX = rect ? rect.left : (viewW - 650) / 2;
+    anchorY = rect ? rect.top : 60;
+    readCenter = rect ? rect.left + rect.width * 0.5 : viewW * 0.5;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(viewW * dpr));
+    canvas.height = Math.max(1, Math.floor(viewH * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    allocateGrid();
+    if (showSculptures) {
+      if (!bodies.length) {
+        initSculptures();
+      } else {
+        for (const b of bodies) clampBodyToViewport(b);
+      }
+    }
+    renderFrame(elapsed);
   }
 
   let elapsed = 0;
@@ -461,6 +1369,7 @@
     if (!paused) {
       elapsed += dt;
       stepPhysics(dt);
+      if (showSculptures) stepSculptures(dt);
       renderFrame(elapsed);
       rafId = requestAnimationFrame(tick);
     } else {
@@ -475,7 +1384,6 @@
     }
   }
 
-  // Pointer & click listeners across the full window (canvas has pointer-events: none)
   window.addEventListener(
     "pointermove",
     (e) => {
@@ -493,8 +1401,36 @@
       pointer.x = e.clientX;
       pointer.y = e.clientY;
       if (!paused) {
-        // Launch a compact concentric ripple on click
         injectPulse(e.clientX, e.clientY, 74, -5.0);
+
+        if (eggState.mode === "chaos") {
+          for (const b of bodies) {
+            const dx = b.x - e.clientX;
+            const dy = b.y - e.clientY;
+            const dist = Math.hypot(dx, dy) || 1;
+            if (dist < 340) {
+              const force = (1 - dist / 340) * 540;
+              b.vx += (dx / dist) * force;
+              b.vy += (dy / dist) * force - 240;
+              b.vRot += randRange(-4.5, 4.5);
+            }
+          }
+        } else if (eggState.mode === "cursor") {
+          eggState.repelTimer = 0.34;
+          injectPulse(e.clientX, e.clientY, 130, -9.0);
+        } else if (eggState.mode === "explode") {
+          for (let i = 0; i < eggState.particles.length; i++) {
+            const p = eggState.particles[i];
+            const dx = p.x - e.clientX;
+            const dy = p.y - e.clientY;
+            const d = Math.hypot(dx, dy) || 1;
+            if (d < 220) {
+              const kick = (1 - d / 220) * 420;
+              p.vx += (dx / d) * kick;
+              p.vy += (dy / d) * kick;
+            }
+          }
+        }
       }
     },
     { passive: true }
@@ -521,9 +1457,25 @@
     });
   }
 
-  window.addEventListener("pb:themechange", () => renderFrame(elapsed));
+  window.addEventListener("pb:themechange", () => {
+    invalidateSprites();
+    renderFrame(elapsed);
+  });
   window.addEventListener("resize", resize);
   window.addEventListener("beforeunload", () => cancelAnimationFrame(rafId));
+
+  // Public extensible hook so future easter eggs across the site can target specific modes
+  window.PB_STAGE = {
+    modes: EASTER_MODES.slice(),
+    modeLabels: { ...MODE_LABELS },
+    maxBodies: MAX_BODIES,
+    pulse: injectPulse,
+    triggerEasterEgg,
+    resetEasterEgg,
+    getActiveMode: () => eggState.mode,
+    getActiveBodyCount: () => bodies.length,
+    getSculptureNames: () => scenePool.map((s) => s.name),
+  };
 
   syncMotionBtn();
   resize();

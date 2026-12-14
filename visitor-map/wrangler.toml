@@ -1,0 +1,10 @@
+name = "pranav-visitor-map"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://pranav-b21.github.io"
+
+[[kv_namespaces]]
+binding = "VISITORS_KV"
+id = "7d6d376358b24330b7ddab3b01bd5c11"

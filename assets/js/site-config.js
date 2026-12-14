@@ -9,8 +9,31 @@ window.SITE_CONFIG = {
   visitorMap: {
     // Deploy `visitor-map/worker.js` to Cloudflare Workers with a KV binding named `VISITORS_KV`
     // and paste your Worker URL here (e.g. "https://visitor-map.<subdomain>.workers.dev").
-    endpointUrl: "",
+    endpointUrl: "https://pranav-visitor-map.pranavbelligundu.workers.dev",
   },
+
+  // Rotating bank of interests slowly typed out on the homepage after "Into ".
+  // Each item can be a plain string or an array of { text, href? } segments.
+  interests: [
+    [{ text: "frontier AI (RL, LLMs, physical intelligence)." }],
+    [{ text: "humanoid control, MuJoCo physics & reinforcement learning." }],
+    [
+      { text: "watching " },
+      { text: "films", href: "https://letterboxd.com/pranavb21/" },
+      { text: " & shooting " },
+      { text: "film photos", href: "https://www.instagram.com/belli.cam/" },
+      { text: "." },
+    ],
+    [{ text: "RL-driven LLM recommenders & post-training." }],
+    [{ text: "recursive language models & local inference." }],
+    [{ text: "soccer, model routing & fast inference systems." }],
+    [{ text: "probability, optimization & mathematical modeling." }],
+    [{ text: "soccer, visca barca + YNWA." }],
+    [{ text: "probability, optimization & number theory." }],
+    [{ text: "finding local food gems via beli." }],
+    [{ text: "physical intelligence reinforcement learning." }],
+    [{ text: "frontier AI." }],
+  ],
 
   music: {
     profileUrl: "https://open.spotify.com/",
