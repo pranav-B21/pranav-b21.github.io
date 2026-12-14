@@ -161,6 +161,177 @@
   --egg-glow: #f5b95b;
 }
 
+/* Liverpool FC — Anfield / YNWA */
+[data-theme="liverpool"] {
+  --surface: #13090b;
+  --surface-elevated: #1c0d11;
+  --surface-tint: #231015;
+  --surface-grid-bg: #180b0e;
+
+  --ink-primary: #f7efed;
+  --ink-body: #e0cecd;
+  --ink-heading: #f2dbd9;
+  --ink-muted: #b08889;
+  --ink-subtle: #a3797b;
+  --ink-tags: #9e7577;
+  --ink-marker: #d43f54;
+  --ink-footer: #ab8082;
+
+  --rule: #34181e;
+  --underline-rest: #6c2d39;
+  --underline-soft: #481e27;
+  --underline-hover: #f0c44d;
+  --link-hover: #f6d575;
+  --link-accent-default: #e0364d;
+  --link-sheen-default: rgba(246, 213, 117, 0.55);
+  --focus-ring: #f0c44d;
+
+  --frame-border: #3d1c23;
+  --frame-border-hover: #c83349;
+  --frame-dashed: #542630;
+  --frame-shadow-hover: rgba(200, 16, 46, 0.28);
+
+  --music-ink: #e2b8bc;
+  --music-caption: #b08086;
+  --music-artist: #bd8d93;
+  --music-time: #9e6f76;
+  --progress-track: #34171e;
+  --progress-fill: #e0364d;
+
+  --modal-border: #441f28;
+  --modal-rule: #34181e;
+  --modal-ink: #e0cecd;
+  --modal-title: #f7efed;
+  --modal-close: #b8888d;
+  --modal-close-hover: #2d141a;
+  --modal-backdrop: rgba(14, 4, 6, 0.72);
+  --modal-shadow: 0 24px 80px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(200, 16, 46, 0.22);
+
+  --control-ink: #b08286;
+  --control-hover: #f6d575;
+  --control-sep: #4e242c;
+
+  --brand-github: #f7efed;
+  --brand-x: #f7efed;
+
+  --writeup-ink: #e0cecd;
+  --writeup-title: #f7efed;
+  --writeup-section: #f2dbd9;
+  --writeup-para: #c9aeae;
+  --writeup-deck: #b89899;
+  --writeup-kicker: #e5b75a;
+  --writeup-rule: #34181e;
+  --writeup-accent: #f0c44d;
+  --writeup-toc-rule: #461f28;
+  --writeup-toc: #b08588;
+  --writeup-toc-head: #f0c44d;
+
+  --egg-hi: #fff3d6;
+  --egg-mid: #f0c44d;
+  --egg-lo: #b8293d;
+  --egg-stroke: #a84250;
+  --egg-crack: #2b0a10;
+  --egg-speck: rgba(168, 22, 46, 0.42);
+  --egg-shadow: rgba(0, 0, 0, 0.62);
+  --egg-glow: #f6d575;
+}
+
+/* FC Barcelona — Blaugrana / Camp Nou */
+[data-theme="barca"] {
+  --surface: #0a1022;
+  --surface-elevated: #101933;
+  --surface-tint: #162142;
+  --surface-grid-bg: #0e162e;
+
+  --ink-primary: #f0f4fc;
+  --ink-body: #d2dcf0;
+  --ink-heading: #e4ecff;
+  --ink-muted: #8c9fc4;
+  --ink-subtle: #7f94bc;
+  --ink-tags: #8296bc;
+  --ink-marker: #d62865;
+  --ink-footer: #8a9ec4;
+
+  --rule: #1e2d52;
+  --underline-rest: #3d5894;
+  --underline-soft: #263966;
+  --underline-hover: #edc02c;
+  --link-hover: #f5d259;
+  --link-accent-default: #d62865;
+  --link-sheen-default: rgba(245, 210, 89, 0.52);
+  --focus-ring: #edc02c;
+
+  --frame-border: #223561;
+  --frame-border-hover: #c9245d;
+  --frame-dashed: #30477c;
+  --frame-shadow-hover: rgba(0, 77, 152, 0.34);
+
+  --music-ink: #b0c6ed;
+  --music-caption: #7c94c2;
+  --music-artist: #8aa0ca;
+  --music-time: #6f86b3;
+  --progress-track: #1b2a4d;
+  --progress-fill: #d62865;
+
+  --modal-border: #273c6e;
+  --modal-rule: #1d2d52;
+  --modal-ink: #d2dcf0;
+  --modal-title: #f0f4fc;
+  --modal-close: #8da2cb;
+  --modal-close-hover: #182547;
+  --modal-backdrop: rgba(5, 8, 20, 0.72);
+  --modal-shadow: 0 24px 80px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(165, 0, 68, 0.24);
+
+  --control-ink: #8499c2;
+  --control-hover: #f5d259;
+  --control-sep: #2c406e;
+
+  --brand-github: #f0f4fc;
+  --brand-x: #f0f4fc;
+
+  --writeup-ink: #d2dcf0;
+  --writeup-title: #f0f4fc;
+  --writeup-section: #e4ecff;
+  --writeup-para: #a8b9db;
+  --writeup-deck: #94a8cf;
+  --writeup-kicker: #edc02c;
+  --writeup-rule: #1e2d52;
+  --writeup-accent: #f0c948;
+  --writeup-toc-rule: #283c6b;
+  --writeup-toc: #8398c2;
+  --writeup-toc-head: #edc02c;
+
+  --egg-hi: #fff3cc;
+  --egg-mid: #3a77e6;
+  --egg-lo: #a50044;
+  --egg-stroke: #567fc9;
+  --egg-crack: #0c142e;
+  --egg-speck: rgba(237, 192, 44, 0.45);
+  --egg-shadow: rgba(0, 0, 0, 0.62);
+  --egg-glow: #edc02c;
+}
+
+/* Subtle 2px club hairline across top of viewport in club themes */
+[data-theme="liverpool"] body::before,
+[data-theme="barca"] body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 20;
+  pointer-events: none;
+}
+
+[data-theme="liverpool"] body::before {
+  background: linear-gradient(90deg, #c8102e 0%, #e0364d 45%, #f0c44d 50%, #e0364d 55%, #c8102e 100%);
+}
+
+[data-theme="barca"] body::before {
+  background: linear-gradient(90deg, #004d98 0%, #004d98 30%, #a50044 35%, #a50044 65%, #edc02c 70%, #004d98 75%, #004d98 100%);
+}
+
 html {
   background: var(--surface);
   color: var(--ink-body);
@@ -225,6 +396,72 @@ body {
 .corner-btn:focus-visible {
   outline: 1px solid var(--focus-ring);
   outline-offset: 4px;
+}
+
+.corner-dot {
+  color: var(--control-sep);
+  user-select: none;
+}
+
+.corner-btn--club {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  letter-spacing: 0.02em;
+}
+
+.corner-btn--club::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  opacity: 0.55;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.corner-btn--lfc::before {
+  background: #d9263e;
+}
+
+.corner-btn--fcb::before {
+  background: linear-gradient(135deg, #1b65d6 50%, #c91852 50%);
+}
+
+.corner-btn--club:hover::before,
+.corner-btn--club.is-active::before {
+  opacity: 1;
+  transform: scale(1.2);
+}
+
+.corner-btn--club.is-active {
+  color: var(--control-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.club-whisper {
+  position: fixed;
+  bottom: 42px;
+  right: 18px;
+  z-index: 15;
+  padding: 3px 8px;
+  border: 1px solid var(--frame-border);
+  border-radius: 3px;
+  background: var(--surface-elevated);
+  color: var(--ink-heading);
+  font: 10px/1.5 var(--font-mono);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  animation: club-whisper-pop 2.1s ease forwards;
+}
+
+@keyframes club-whisper-pop {
+  0%   { opacity: 0; transform: translateY(6px); }
+  14%  { opacity: 0.96; transform: translateY(0); }
+  78%  { opacity: 0.92; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-4px); }
 }
 
 /* ============================================================================

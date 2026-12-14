@@ -17,8 +17,12 @@
     return `${min}:${sec}`;
   };
 
-  function isDark() {
-    return document.documentElement.getAttribute("data-theme") === "dark";
+  function getCoverPalette() {
+    const t = document.documentElement.getAttribute("data-theme");
+    if (t === "liverpool") return { dark: true, bg: "#1c0d10", ink: "236,176,178" };
+    if (t === "barca") return { dark: true, bg: "#101933", ink: "154,188,248" };
+    if (t === "dark") return { dark: true, bg: "#161c24", ink: "158,190,224" };
+    return { dark: false, bg: "#f4f6f7", ink: "66,87,115" };
   }
 
   function buildFloatingNotes() {
@@ -104,13 +108,14 @@
 
     function renderAsciiLayer() {
       if (!cachedPixels) return;
-      const dark = isDark();
-      asciiCtx.fillStyle = dark ? "#161c24" : "#f4f6f7";
+      const pal = getCoverPalette();
+      const dark = pal.dark;
+      asciiCtx.fillStyle = pal.bg;
       asciiCtx.fillRect(0, 0, 168, 168);
       asciiCtx.font = "11px monospace";
       asciiCtx.textBaseline = "top";
       const ramp = " .,:;+%S#@";
-      const inkRGB = dark ? "158,190,224" : "66,87,115";
+      const inkRGB = pal.ink;
 
       for (let y = 0; y < 16; y++) {
         for (let x = 0; x < 24; x++) {

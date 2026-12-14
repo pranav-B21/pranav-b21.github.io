@@ -10,7 +10,7 @@
     (function () {
       try {
         var t = localStorage.getItem("pb-theme");
-        if (t !== "light" && t !== "dark") {
+        if (t !== "light" && t !== "dark" && t !== "liverpool" && t !== "barca") {
           t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         }
         document.documentElement.setAttribute("data-theme", t);
@@ -28,6 +28,10 @@
 
     <div class="corner-controls">
       <button id="theme-toggle" class="corner-btn" type="button" aria-pressed="false">dark mode</button>
+      <span class="corner-dot" aria-hidden="true">·</span>
+      <button class="corner-btn corner-btn--club corner-btn--lfc" type="button" data-theme-pick="liverpool" aria-pressed="false" title="Liverpool FC theme (YNWA)">lfc</button>
+      <span class="corner-dot" aria-hidden="true">·</span>
+      <button class="corner-btn corner-btn--club corner-btn--fcb" type="button" data-theme-pick="barca" aria-pressed="false" title="FC Barcelona theme (Blaugrana)">fcb</button>
       <button
         type="button"
         class="corner-sep egg-trigger egg-trigger--slash"

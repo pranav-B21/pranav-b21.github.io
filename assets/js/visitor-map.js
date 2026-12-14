@@ -120,8 +120,38 @@
     };
   }
 
-  function isDark() {
-    return document.documentElement.getAttribute("data-theme") === "dark";
+  function getMapPalette() {
+    const t = document.documentElement.getAttribute("data-theme");
+    if (t === "liverpool") {
+      return {
+        axis: "rgba(218, 86, 104, 0.09)",
+        land: "rgba(218, 130, 140, 0.25)",
+        pin: "240, 196, 77",
+        hoverCore: "#fff5d6",
+      };
+    }
+    if (t === "barca") {
+      return {
+        axis: "rgba(78, 132, 232, 0.095)",
+        land: "rgba(116, 160, 236, 0.25)",
+        pin: "237, 192, 44",
+        hoverCore: "#ff5c93",
+      };
+    }
+    if (t === "dark") {
+      return {
+        axis: "rgba(130, 162, 198, 0.07)",
+        land: "rgba(148, 178, 212, 0.24)",
+        pin: "138, 186, 238",
+        hoverCore: "#e6f0ff",
+      };
+    }
+    return {
+      axis: "rgba(106, 125, 148, 0.08)",
+      land: "rgba(74, 96, 122, 0.23)",
+      pin: "46, 98, 158",
+      hoverCore: "#1d4f8c",
+    };
   }
 
   function isMotionPaused() {
@@ -283,13 +313,13 @@
   }
 
   function draw(t) {
-    const dark = isDark();
+    const pal = getMapPalette();
     const padX = 10;
     const padY = 10;
     ctx.clearRect(0, 0, width, height);
 
     // Subtle equirectangular reference lines (equator & prime meridian)
-    ctx.strokeStyle = dark ? "rgba(130, 162, 198, 0.07)" : "rgba(106, 125, 148, 0.08)";
+    ctx.strokeStyle = pal.axis;
     ctx.lineWidth = 1;
     const eq = project(0, 0, width, height, padX, padY);
     ctx.beginPath();
@@ -300,7 +330,7 @@
     ctx.stroke();
 
     // Dot-matrix continent silhouette
-    ctx.fillStyle = dark ? "rgba(148, 178, 212, 0.24)" : "rgba(74, 96, 122, 0.23)";
+    ctx.fillStyle = pal.land;
     const dotR = width < 380 ? 1.05 : 1.25;
     for (let i = 0; i < landDots.length; i++) {
       const px = padX + landDots[i][0] * (width - padX * 2);
@@ -311,7 +341,7 @@
     }
 
     // Plot visitor pins
-    const pinColor = dark ? "138, 186, 238" : "46, 98, 158";
+    const pinColor = pal.pin;
     const pulseActive = !isMotionPaused();
 
     for (let i = 0; i < locations.length; i++) {
@@ -340,11 +370,7 @@
       ctx.fill();
 
       // Core beacon dot
-      ctx.fillStyle = isHovered
-        ? dark
-          ? "#e6f0ff"
-          : "#1d4f8c"
-        : `rgba(${pinColor}, 0.92)`;
+      ctx.fillStyle = isHovered ? pal.hoverCore : `rgba(${pinColor}, 0.92)`;
       ctx.beginPath();
       ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
       ctx.fill();

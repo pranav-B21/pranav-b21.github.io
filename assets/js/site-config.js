@@ -15,8 +15,7 @@ window.SITE_CONFIG = {
   // Rotating bank of interests slowly typed out on the homepage after "Into ".
   // Each item can be a plain string or an array of { text, href? } segments.
   interests: [
-    [{ text: "frontier AI (RL, LLMs, physical intelligence)." }],
-    [{ text: "humanoid control, MuJoCo physics & reinforcement learning." }],
+    [{ text: "frontier AI." }],
     [
       { text: "watching " },
       { text: "films", href: "https://letterboxd.com/pranavb21/" },
@@ -25,14 +24,13 @@ window.SITE_CONFIG = {
       { text: "." },
     ],
     [{ text: "RL-driven LLM recommenders & post-training." }],
-    [{ text: "recursive language models & local inference." }],
-    [{ text: "soccer, model routing & fast inference systems." }],
+    [{ text: "Agentic systems & autonomous AI agents." }],
+    [{ text: "Model Routing & LLM fast inference systems." }],
     [{ text: "probability, optimization & mathematical modeling." }],
-    [{ text: "soccer, visca barca + YNWA." }],
-    [{ text: "probability, optimization & number theory." }],
+    [{ text: "soccer [Visca Barca + YNWA]." }],
     [{ text: "finding local food gems via beli." }],
+    [{ text: "house, r&b, & techno music." }],
     [{ text: "physical intelligence reinforcement learning." }],
-    [{ text: "frontier AI." }],
   ],
 
   music: {

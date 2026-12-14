@@ -19,8 +19,67 @@
     if (saved === "0") paused = false;
   } catch {}
 
-  function isDark() {
-    return document.documentElement.getAttribute("data-theme") === "dark";
+  function getThemeName() {
+    const t = document.documentElement.getAttribute("data-theme");
+    return t === "dark" || t === "liverpool" || t === "barca" ? t : "light";
+  }
+
+  function getThemePalette() {
+    const t = getThemeName();
+    if (t === "liverpool") {
+      return {
+        key: t,
+        dark: true,
+        shadowRGB: "14, 3, 5",
+        litRGB: "240, 196, 77",
+        baseGrid: "rgba(218, 86, 104, 0.088)",
+        lineHRGB: "232, 68, 92",
+        lineVRGB: "240, 196, 77",
+        glyphRGB: "236,178,180",
+        tileRGB: "204,78,96",
+        ringRGB: "240,196,77",
+      };
+    }
+    if (t === "barca") {
+      return {
+        key: t,
+        dark: true,
+        shadowRGB: "5, 8, 22",
+        litRGB: "237, 192, 44",
+        baseGrid: "rgba(78, 132, 232, 0.095)",
+        lineHRGB: "76, 146, 255",
+        lineVRGB: "224, 58, 112",
+        glyphRGB: "154,188,248",
+        tileRGB: "168,52,102",
+        ringRGB: "237,192,44",
+      };
+    }
+    if (t === "dark") {
+      return {
+        key: t,
+        dark: true,
+        shadowRGB: "4, 10, 20",
+        litRGB: "142, 188, 236",
+        baseGrid: "rgba(130, 162, 198, 0.08)",
+        lineHRGB: "134, 182, 232",
+        lineVRGB: "134, 182, 232",
+        glyphRGB: "156,190,226",
+        tileRGB: "120,158,198",
+        ringRGB: "138,176,216",
+      };
+    }
+    return {
+      key: "light",
+      dark: false,
+      shadowRGB: "52, 74, 99",
+      litRGB: "116, 152, 192",
+      baseGrid: "rgba(106, 125, 148, 0.068)",
+      lineHRGB: "68, 98, 132",
+      lineVRGB: "68, 98, 132",
+      glyphRGB: "56,77,104",
+      tileRGB: "106,125,148",
+      ringRGB: "100,127,157",
+    };
   }
 
   function syncMotionBtn() {
@@ -196,7 +255,8 @@
 
   function drawDeformedGrid() {
     if (!cols || !rows) return;
-    const dark = isDark();
+    const pal = getThemePalette();
+    const dark = pal.dark;
 
     const focalX = pointer.smoothX > -4000 ? pointer.smoothX : viewW * 0.5;
     const focalY = pointer.smoothY > -4000 ? pointer.smoothY : viewH * 0.5;
@@ -246,14 +306,10 @@
         const depthAlpha = Math.min(dark ? 0.11 : 0.065, energy * (dark ? 0.085 : 0.05));
         if (shade < -0.02) {
           const a = Math.min(dark ? 0.14 : 0.07, depthAlpha + Math.abs(shade) * (dark ? 0.10 : 0.055));
-          ctx.fillStyle = dark
-            ? `rgba(4, 10, 20, ${a.toFixed(3)})`
-            : `rgba(52, 74, 99, ${a.toFixed(3)})`;
+          ctx.fillStyle = `rgba(${pal.shadowRGB}, ${a.toFixed(3)})`;
         } else {
           const a = Math.min(dark ? 0.09 : 0.055, shade * (dark ? 0.11 : 0.065) + depthAlpha * 0.3);
-          ctx.fillStyle = dark
-            ? `rgba(142, 188, 236, ${a.toFixed(3)})`
-            : `rgba(116, 152, 192, ${a.toFixed(3)})`;
+          ctx.fillStyle = `rgba(${pal.litRGB}, ${a.toFixed(3)})`;
         }
 
         ctx.beginPath();
@@ -268,7 +324,7 @@
 
     // 2. Quiet undisturbed base grid
     ctx.lineWidth = 1;
-    ctx.strokeStyle = dark ? "rgba(130, 162, 198, 0.08)" : "rgba(106, 125, 148, 0.068)";
+    ctx.strokeStyle = pal.baseGrid;
     ctx.beginPath();
     for (let r = 0; r < rows; r++) {
       const rowOff = r * cols;
@@ -303,9 +359,7 @@
         if (mag < 0.35) continue;
         const slope = Math.abs(height[b] - height[a]);
         const alpha = Math.min(dark ? 0.28 : 0.21, (dark ? 0.085 : 0.07) + mag * 0.0065 + slope * 0.018);
-        ctx.strokeStyle = dark
-          ? `rgba(134, 182, 232, ${alpha.toFixed(3)})`
-          : `rgba(68, 98, 132, ${alpha.toFixed(3)})`;
+        ctx.strokeStyle = `rgba(${pal.lineHRGB}, ${alpha.toFixed(3)})`;
         ctx.beginPath();
         ctx.moveTo(projX[a], projY[a]);
         ctx.lineTo(projX[b], projY[b]);
@@ -321,9 +375,7 @@
         if (mag < 0.35) continue;
         const slope = Math.abs(height[b] - height[a]);
         const alpha = Math.min(dark ? 0.28 : 0.21, (dark ? 0.085 : 0.07) + mag * 0.0065 + slope * 0.018);
-        ctx.strokeStyle = dark
-          ? `rgba(134, 182, 232, ${alpha.toFixed(3)})`
-          : `rgba(68, 98, 132, ${alpha.toFixed(3)})`;
+        ctx.strokeStyle = `rgba(${pal.lineVRGB}, ${alpha.toFixed(3)})`;
         ctx.beginPath();
         ctx.moveTo(projX[a], projY[a]);
         ctx.lineTo(projX[b], projY[b]);
@@ -345,76 +397,103 @@
   };
   const MODE_DURATION = 14.0;
 
-  // Preprocess all scenes (3D-shaded sculptures + curated Mozz line-art figures)
+  // Preprocess all scenes (3D-shaded sculptures + curated Mozz line-art + club stadiums/crests)
   const scenePool = [];
-  if (rawScenes) {
-    const combined = [
-      ...(rawScenes.left || []),
-      ...(rawScenes.right || []),
-      ...(rawScenes.mozz || []),
-    ];
+  const defaultIndices = [];
+  const clubIndices = { liverpool: [], barca: [] };
 
-    for (const s of combined) {
-      if (!s || !Array.isArray(s.rows)) continue;
-      const rowCount = s.rows.length;
-      let colCount = 0;
-      let minX = Infinity;
-      let maxX = -1;
-      let minY = Infinity;
-      let maxY = -1;
-      const glyphs = [];
+  function pushSceneItem(s, group) {
+    if (!s || !Array.isArray(s.rows)) return;
+    const rowCount = s.rows.length;
+    let colCount = 0;
+    let minX = Infinity;
+    let maxX = -1;
+    let minY = Infinity;
+    let maxY = -1;
+    const glyphs = [];
 
-      for (let y = 0; y < rowCount; y++) {
-        const row = s.rows[y] || "";
-        if (row.length > colCount) colCount = row.length;
-        for (let x = 0; x < row.length; x++) {
-          const ch = row[x];
-          if (ch && ch !== " ") {
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            if (y < minY) minY = y;
-            if (y > maxY) maxY = y;
-            glyphs.push({ x, y, ch });
-          }
+    for (let y = 0; y < rowCount; y++) {
+      const row = s.rows[y] || "";
+      if (row.length > colCount) colCount = row.length;
+      for (let x = 0; x < row.length; x++) {
+        const ch = row[x];
+        if (ch && ch !== " ") {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+          glyphs.push({ x, y, ch });
         }
       }
-      if (!glyphs.length) continue;
+    }
+    if (!glyphs.length) return;
 
-      const isLine = s.style === "line";
-      const lineRatio = isLine ? 1.65 : 1.5;
-      const centerX = (minX + maxX + 1) * 0.5;
-      const centerY = (minY + maxY + 1) * 0.5;
-      const spanW = maxX - minX + 1;
-      const spanH = (maxY - minY + 1) * lineRatio;
+    const isLine = s.style === "line";
+    const lineRatio = isLine ? 1.65 : 1.5;
+    const centerX = (minX + maxX + 1) * 0.5;
+    const centerY = (minY + maxY + 1) * 0.5;
+    const spanW = maxX - minX + 1;
+    const spanH = (maxY - minY + 1) * lineRatio;
 
-      // Target consistent visual footprint (~260-325px) across both dense 3D & Mozz line art
-      const baseCell = isLine
-        ? Math.max(4.2, Math.min(6.3, 295 / Math.max(spanW, spanH)))
-        : 3.6;
+    const targetFootprint = group === "default" ? 295 : 325;
+    const baseCell = isLine
+      ? Math.max(4.2, Math.min(6.4, targetFootprint / Math.max(spanW, spanH)))
+      : 3.6;
 
-      scenePool.push({
-        name: s.name || "Figure",
-        style: isLine ? "line" : "shaded",
-        artist: s.artist || null,
-        rows: s.rows,
-        rowCount,
-        colCount,
-        glyphs,
-        minX,
-        maxX,
-        minY,
-        maxY,
-        centerX,
-        centerY,
-        spanW,
-        spanH,
-        lineRatio,
-        baseCell,
-        alphaBoost: isLine ? 1.28 : 1.0,
-        pixelRadius: Math.max(spanW * baseCell, spanH * baseCell) * 0.44,
-      });
+    const idx = scenePool.length;
+    scenePool.push({
+      name: s.name || "Figure",
+      style: isLine ? "line" : "shaded",
+      artist: s.artist || null,
+      group,
+      rows: s.rows,
+      rowCount,
+      colCount,
+      glyphs,
+      minX,
+      maxX,
+      minY,
+      maxY,
+      centerX,
+      centerY,
+      spanW,
+      spanH,
+      lineRatio,
+      baseCell,
+      alphaBoost: isLine ? 1.28 : 1.0,
+      pixelRadius: Math.max(spanW * baseCell, spanH * baseCell) * 0.44,
+    });
+
+    if (group === "liverpool" || group === "barca") {
+      clubIndices[group].push(idx);
+    } else {
+      defaultIndices.push(idx);
     }
   }
+
+  if (rawScenes) {
+    for (const s of [...(rawScenes.left || []), ...(rawScenes.right || []), ...(rawScenes.mozz || [])]) {
+      pushSceneItem(s, "default");
+    }
+    if (rawScenes.clubs) {
+      for (const s of rawScenes.clubs.liverpool || []) pushSceneItem(s, "liverpool");
+      for (const s of rawScenes.clubs.barca || []) pushSceneItem(s, "barca");
+    }
+  }
+
+  function getSceneGroupForTheme(t) {
+    if (t === "liverpool" && clubIndices.liverpool.length >= 2) return "liverpool";
+    if (t === "barca" && clubIndices.barca.length >= 2) return "barca";
+    return "default";
+  }
+
+  function getGroupIndices(group) {
+    if (group === "liverpool" && clubIndices.liverpool.length >= 2) return clubIndices.liverpool;
+    if (group === "barca" && clubIndices.barca.length >= 2) return clubIndices.barca;
+    return defaultIndices;
+  }
+
+  let activeSceneGroup = getSceneGroupForTheme(getThemeName());
 
   let spriteTheme = null;
   let spriteCache = new Map();
@@ -425,8 +504,8 @@
   }
 
   function getSprite(sceneIdx) {
-    const dark = isDark();
-    const themeKey = dark ? "dark" : "light";
+    const pal = getThemePalette();
+    const themeKey = pal.key;
     if (spriteTheme !== themeKey) {
       spriteTheme = themeKey;
       spriteCache.clear();
@@ -450,8 +529,8 @@
     octx.setTransform(dpr, 0, 0, dpr, 0, 0);
     octx.textBaseline = "top";
 
-    const glyphRGB = dark ? "156,190,226" : "56,77,104";
-    const tileRGB = dark ? "120,158,198" : "106,125,148";
+    const glyphRGB = pal.glyphRGB;
+    const tileRGB = pal.tileRGB;
 
     if (scene.style === "line") {
       octx.font = `${(cell * 1.66).toFixed(2)}px Menlo, "JetBrains Mono", monospace`;
@@ -516,13 +595,33 @@
     rippleCooldown: 0,
   };
 
+  const popFx = {
+    outgoing: [], // { x, y, rot, scale, startScale, alpha, sizeScale, sceneIdx, timer, popped }
+    pending: [], // { delay, body }
+    sparks: [], // { x, y, vx, vy, rot, vRot, ch, size, alpha, life, maxLife }
+    rings: [], // { x, y, r, maxR, life, maxLife, inward }
+  };
+
   function makeRotationOrder(startIdx) {
-    const rest = scenePool.map((_, i) => i).filter((i) => i !== startIdx);
+    const pool = getGroupIndices(activeSceneGroup);
+    if (activeSceneGroup !== "default") return [startIdx];
+    const rest = pool.filter((i) => i !== startIdx);
     return [startIdx, ...shuffle(rest)];
   }
 
   function getActiveScenePair(body) {
     const len = body.order.length;
+    if (len <= 1) {
+      const idx0 = body.order[0];
+      body.sceneCursor = 0;
+      return {
+        currentIdx: idx0,
+        nextIdx: idx0,
+        current: scenePool[idx0],
+        next: scenePool[idx0],
+        morph: 0,
+      };
+    }
     const period = eggState.mode === "hyper" ? 2.15 : body.period;
     const idx = Math.floor(body.morphClock / period) % len;
     const nextIdx = (idx + 1) % len;
@@ -602,6 +701,7 @@
       sizeScale,
       alpha: opts.alpha ?? randRange(0.44, 0.56),
       scale: opts.scale ?? 1,
+      vScale: opts.vScale ?? 0,
       targetScale: opts.targetScale ?? 1,
       order: Array.isArray(opts.order) && opts.order.length ? opts.order : makeRotationOrder(startIdx),
       sceneCursor: 0,
@@ -617,23 +717,157 @@
     };
   }
 
-  function initSculptures() {
-    if (!showSculptures || !scenePool.length) return;
-    bodies = [];
-    const picks = shuffle(scenePool.map((_, i) => i));
+  function buildBodiesForGroup(group, animateIn) {
+    const out = [];
+    const pool = getGroupIndices(group);
+    if (!pool.length) return out;
+
+    if (group === "liverpool" || group === "barca") {
+      // Strictly 2 club figures: Stadium + Crest positioned cleanly on opposite margins
+      const leftMarginX = Math.max(115, Math.min(viewW * 0.2, anchorX - 110));
+      const rightMarginX = Math.min(viewW - 115, Math.max(viewW * 0.8, anchorX + 760));
+      const spots = [
+        { x: leftMarginX, y: Math.max(150, Math.min(viewH - 150, viewH * 0.36)) },
+        { x: rightMarginX, y: Math.max(150, Math.min(viewH - 150, viewH * 0.62)) },
+      ];
+      // Randomly flip which margin gets stadium vs crest on each pop-in for freshness
+      if (Math.random() < 0.5) spots.reverse();
+
+      for (let i = 0; i < Math.min(MAX_BODIES, pool.length); i++) {
+        const sceneIdx = pool[i];
+        out.push(
+          createBody({
+            sceneIdx,
+            order: [sceneIdx],
+            x: spots[i].x,
+            y: spots[i].y,
+            sizeScale: i === 0 ? 1.02 : 0.94,
+            alpha: i === 0 ? 0.6 : 0.56,
+            scale: animateIn ? 0.04 : 1,
+            vScale: animateIn ? 7.8 : 0,
+            targetScale: 1,
+            morphClock: 0,
+          })
+        );
+      }
+      return out;
+    }
+
+    const picks = shuffle(pool);
     const half = Math.max(1, Math.ceil(picks.length / MAX_BODIES));
     for (let i = 0; i < MAX_BODIES; i++) {
       const playlist = picks.slice(i * half, (i + 1) * half);
       const order = playlist.length ? playlist : picks;
-      bodies.push(
+      out.push(
         createBody({
           sceneIdx: order[0],
           order,
           sizeScale: i === 0 ? randRange(0.95, 1.05) : randRange(0.84, 0.94),
           alpha: i === 0 ? 0.55 : 0.44,
+          scale: animateIn ? 0.04 : 1,
+          vScale: animateIn ? 7.4 : 0,
+          targetScale: 1,
           morphClock: i * 5.2,
         })
       );
+    }
+    return out;
+  }
+
+  function initSculptures() {
+    if (!showSculptures || !scenePool.length) return;
+    activeSceneGroup = getSceneGroupForTheme(getThemeName());
+    bodies = buildBodiesForGroup(activeSceneGroup, false);
+  }
+
+  function spawnPopBurst(x, y, sceneIdx, scale, sizeScale, alpha) {
+    const scene = scenePool[sceneIdx];
+    const approxR = (scene ? scene.pixelRadius : 110) * sizeScale * Math.max(0.5, scale) * viewportScale();
+    popFx.rings.push({
+      x,
+      y,
+      r: approxR * 0.42,
+      maxR: approxR * 1.48,
+      life: 0,
+      maxLife: 0.42,
+    });
+    injectPulse(x, y, 118, -7.2);
+
+    if (!scene || !scene.glyphs.length) return;
+    const glyphs = scene.glyphs;
+    const count = Math.min(46, glyphs.length);
+    const step = Math.max(1, Math.floor(glyphs.length / count));
+    const cell = scene.baseCell * sizeScale * Math.max(0.6, scale) * viewportScale();
+    const rowH = cell * scene.lineRatio;
+
+    for (let i = 0; i < glyphs.length; i += step) {
+      const g = glyphs[i];
+      const lx = (g.x - scene.centerX) * cell;
+      const ly = (g.y - scene.centerY) * rowH;
+      const dist = Math.hypot(lx, ly) || 1;
+      const spd = randRange(125, 310);
+      popFx.sparks.push({
+        ch: g.ch,
+        x: x + lx * 0.65,
+        y: y + ly * 0.65,
+        vx: (lx / dist) * spd + randRange(-45, 45),
+        vy: (ly / dist) * spd + randRange(-45, 45),
+        rot: randRange(0, Math.PI * 2),
+        vRot: randRange(-8, 8),
+        size: Math.max(8, cell * 1.7),
+        alpha: Math.min(0.95, alpha * 1.35),
+        life: 0,
+        maxLife: randRange(0.42, 0.64),
+      });
+    }
+  }
+
+  function transitionSceneGroup(nextGroup) {
+    activeSceneGroup = nextGroup;
+    popFx.pending = [];
+
+    // Clear explode shatter if active so new group pops cleanly
+    if (eggState.mode === "explode") {
+      eggState.mode = null;
+      eggState.particles = [];
+      eggState.reassembled = false;
+    }
+
+    if (paused) {
+      popFx.outgoing = [];
+      popFx.sparks = [];
+      popFx.rings = [];
+      bodies = buildBodiesForGroup(nextGroup, false);
+      renderFrame(elapsed);
+      return;
+    }
+
+    // Pop out all current figures with a swell-then-burst animation
+    for (let i = 0; i < bodies.length; i++) {
+      const b = bodies[i];
+      const { currentIdx } = getActiveScenePair(b);
+      popFx.outgoing.push({
+        x: b.x,
+        y: b.y,
+        rot: b.rot,
+        scale: b.scale,
+        startScale: Math.max(0.4, b.scale),
+        alpha: b.alpha,
+        sizeScale: b.sizeScale,
+        sceneIdx: currentIdx,
+        timer: -i * 0.06,
+        popped: false,
+      });
+    }
+    bodies = [];
+
+    // Schedule the 2 new figures to pop up right after the old ones burst
+    const incoming = buildBodiesForGroup(nextGroup, true);
+    for (let i = 0; i < incoming.length; i++) {
+      popFx.pending.push({
+        delay: 0.2 + i * 0.13,
+        body: incoming[i],
+      });
     }
   }
 
@@ -826,8 +1060,83 @@
   // ==========================================================================
   // Step Floating Figures & Active Mode Physics
   // ==========================================================================
+  function stepPopFx(dt) {
+    // 1. Outgoing swell -> pop
+    for (let i = popFx.outgoing.length - 1; i >= 0; i--) {
+      const o = popFx.outgoing[i];
+      o.timer += dt;
+      if (o.timer < 0) continue;
+      if (o.timer < 0.13) {
+        const p = o.timer / 0.13;
+        o.scale = o.startScale * (1 + 0.24 * Math.sin(p * Math.PI * 0.5));
+      } else {
+        if (!o.popped) {
+          o.popped = true;
+          spawnPopBurst(o.x, o.y, o.sceneIdx, o.scale, o.sizeScale, o.alpha);
+        }
+        const p = Math.min(1, (o.timer - 0.13) / 0.08);
+        o.scale = o.startScale * 1.24 * (1 - p);
+        o.alpha *= 0.72;
+        if (p >= 1) {
+          popFx.outgoing.splice(i, 1);
+        }
+      }
+    }
+
+    // 2. Staggered incoming pop-ups
+    for (let i = popFx.pending.length - 1; i >= 0; i--) {
+      const item = popFx.pending[i];
+      item.delay -= dt;
+      if (item.delay <= 0) {
+        const nb = item.body;
+        bodies.push(nb);
+        popFx.rings.push({
+          x: nb.x,
+          y: nb.y,
+          r: 18,
+          maxR: Math.max(85, bodyRadius(nb) * 1.25),
+          life: 0,
+          maxLife: 0.45,
+        });
+        injectPulse(nb.x, nb.y, 110, -6.5);
+        popFx.pending.splice(i, 1);
+      }
+    }
+
+    // 3. Popping ASCII sparks
+    const drag = Math.pow(0.92, dt * 60);
+    for (let i = popFx.sparks.length - 1; i >= 0; i--) {
+      const sp = popFx.sparks[i];
+      sp.life += dt;
+      if (sp.life >= sp.maxLife) {
+        popFx.sparks.splice(i, 1);
+        continue;
+      }
+      sp.vx *= drag;
+      sp.vy *= drag;
+      sp.x += sp.vx * dt;
+      sp.y += sp.vy * dt;
+      sp.rot += sp.vRot * dt;
+    }
+
+    // 4. Expanding pop rings
+    for (let i = popFx.rings.length - 1; i >= 0; i--) {
+      const rg = popFx.rings[i];
+      rg.life += dt;
+      if (rg.life >= rg.maxLife) {
+        popFx.rings.splice(i, 1);
+        continue;
+      }
+      const p = rg.life / rg.maxLife;
+      const ease = 1 - (1 - p) * (1 - p);
+      rg.r = 16 + (rg.maxR - 16) * ease;
+    }
+  }
+
   function stepSculptures(dt) {
-    if (!showSculptures || !bodies.length) return;
+    if (!showSculptures || !scenePool.length) return;
+    stepPopFx(dt);
+    if (!bodies.length) return;
 
     if (eggState.mode) {
       eggState.timer += dt;
@@ -913,7 +1222,15 @@
     for (let i = 0; i < bodies.length; i++) {
       const b = bodies[i];
       b.morphClock += dt;
-      b.scale += (b.targetScale - b.scale) * Math.min(1, dt * 6.5);
+      // Elastic spring scale for bouncy pop-up arrival (falls back cleanly when settled)
+      if (Math.abs(b.targetScale - b.scale) > 0.002 || Math.abs(b.vScale || 0) > 0.002) {
+        const accel = (b.targetScale - b.scale) * 230 - (b.vScale || 0) * 15;
+        b.vScale = (b.vScale || 0) + accel * dt;
+        b.scale = Math.max(0.02, b.scale + b.vScale * dt);
+      } else {
+        b.scale = b.targetScale;
+        b.vScale = 0;
+      }
 
       const r = Math.max(42, Math.min(Math.min(viewW, viewH) * 0.32, bodyRadius(b) * 0.64));
 
@@ -1166,10 +1483,66 @@
 
   function drawSculptures(t) {
     if (!scenePool.length) return;
-    const dark = isDark();
-    const glyphRGB = dark ? "156,190,226" : "56,77,104";
-    const tileRGB = dark ? "120,158,198" : "106,125,148";
-    const ringRGB = dark ? "138,176,216" : "100,127,157";
+    const pal = getThemePalette();
+    const dark = pal.dark;
+    const glyphRGB = pal.glyphRGB;
+    const tileRGB = pal.tileRGB;
+    const ringRGB = pal.ringRGB;
+
+    // Draw outgoing swelling/popping figures, pop rings, and radial sparks
+    for (let i = 0; i < popFx.outgoing.length; i++) {
+      const o = popFx.outgoing[i];
+      const sprite = getSprite(o.sceneIdx);
+      const sceneObj = scenePool[o.sceneIdx];
+      if (!sprite || !sceneObj || o.scale <= 0.02) continue;
+      const scaleMult = o.sizeScale * o.scale * viewportScale();
+      ctx.save();
+      ctx.translate(o.x, o.y);
+      if (o.rot) ctx.rotate(o.rot);
+      ctx.globalAlpha = Math.max(0, Math.min(0.95, o.alpha * sceneObj.alphaBoost));
+      ctx.drawImage(
+        sprite.canvas,
+        -sprite.anchorX * scaleMult,
+        -sprite.anchorY * scaleMult,
+        sprite.width * scaleMult,
+        sprite.height * scaleMult
+      );
+      ctx.restore();
+    }
+
+    for (let i = 0; i < popFx.rings.length; i++) {
+      const rg = popFx.rings[i];
+      const p = rg.life / rg.maxLife;
+      const a = (1 - p) * (1 - p) * 0.42;
+      ctx.save();
+      ctx.strokeStyle = `rgba(${ringRGB}, ${a.toFixed(3)})`;
+      ctx.lineWidth = 1.4 - p * 0.8;
+      ctx.setLineDash([4, 5]);
+      ctx.beginPath();
+      ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (popFx.sparks.length) {
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (let i = 0; i < popFx.sparks.length; i++) {
+        const sp = popFx.sparks[i];
+        const p = sp.life / sp.maxLife;
+        const a = sp.alpha * (1 - p) * (1 - p);
+        if (a <= 0.01) continue;
+        ctx.save();
+        ctx.translate(sp.x, sp.y);
+        ctx.rotate(sp.rot);
+        ctx.font = `${sp.size.toFixed(1)}px Menlo, "JetBrains Mono", monospace`;
+        ctx.fillStyle = `rgba(${glyphRGB}, ${a.toFixed(3)})`;
+        ctx.fillText(sp.ch, 0, 0);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
 
     // Explode mode: draw scattered tumbling ASCII characters
     if (eggState.mode === "explode" && !eggState.reassembled) {
@@ -1349,7 +1722,7 @@
 
     allocateGrid();
     if (showSculptures) {
-      if (!bodies.length) {
+      if (!bodies.length && !popFx.outgoing.length && !popFx.pending.length) {
         initSculptures();
       } else {
         for (const b of bodies) clampBodyToViewport(b);
@@ -1459,6 +1832,12 @@
 
   window.addEventListener("pb:themechange", () => {
     invalidateSprites();
+    if (showSculptures && scenePool.length) {
+      const nextGroup = getSceneGroupForTheme(getThemeName());
+      if (nextGroup !== activeSceneGroup) {
+        transitionSceneGroup(nextGroup);
+      }
+    }
     renderFrame(elapsed);
   });
   window.addEventListener("resize", resize);
@@ -1474,6 +1853,7 @@
     resetEasterEgg,
     getActiveMode: () => eggState.mode,
     getActiveBodyCount: () => bodies.length,
+    getActiveSceneNames: () => bodies.map((b) => scenePool[b.order[b.sceneCursor % b.order.length]]?.name),
     getSculptureNames: () => scenePool.map((s) => s.name),
   };
 
