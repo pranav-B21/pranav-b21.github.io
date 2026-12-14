@@ -509,7 +509,7 @@ body {
   display: inline-block;
 }
 
-/* Physical easter-egg perched atop the name */
+/* Physical easter-egg perched atop homepage text */
 .name-egg {
   position: absolute;
   left: 0;
@@ -523,14 +523,18 @@ body {
   display: grid;
   place-items: center;
   transform-origin: 50% 90%;
-  transform: rotate(-7deg);
+  transform: rotate(var(--egg-tilt, -7deg));
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
   -webkit-tap-highlight-color: transparent;
   z-index: 2;
 }
 
+.name-egg.is-placed {
+  bottom: auto;
+}
+
 .name-egg:hover {
-  transform: rotate(-2deg) translateY(-1px) scale(1.06);
+  transform: rotate(calc(var(--egg-tilt, -7deg) + 5deg)) translateY(-1px) scale(1.06);
 }
 
 .name-egg:focus-visible {
@@ -543,6 +547,8 @@ body {
   display: block;
   overflow: visible;
   pointer-events: none;
+  transform-origin: 50% 93%;
+  transform: scale(var(--egg-scale, 1));
 }
 
 .egg-shadow {
@@ -654,27 +660,27 @@ body {
 }
 
 @keyframes egg-wobble-1 {
-  0%   { transform: rotate(-7deg) translateY(0); }
-  25%  { transform: rotate(-18deg) translateY(-4px) scale(1.06, 0.95); }
-  55%  { transform: rotate(9deg) translateY(-1px) scale(0.97, 1.04); }
-  80%  { transform: rotate(-10deg) translateY(0); }
-  100% { transform: rotate(-7deg) translateY(0); }
+  0%   { transform: rotate(var(--egg-tilt, -7deg)) translateY(0); }
+  25%  { transform: rotate(calc(var(--egg-tilt, -7deg) - 11deg)) translateY(-4px) scale(1.06, 0.95); }
+  55%  { transform: rotate(calc(var(--egg-tilt, -7deg) + 16deg)) translateY(-1px) scale(0.97, 1.04); }
+  80%  { transform: rotate(calc(var(--egg-tilt, -7deg) - 3deg)) translateY(0); }
+  100% { transform: rotate(var(--egg-tilt, -7deg)) translateY(0); }
 }
 
 @keyframes egg-wobble-2 {
-  0%   { transform: rotate(-7deg) translateY(0); }
-  18%  { transform: rotate(-22deg) translateY(-6px) scale(1.08, 0.93); }
-  38%  { transform: rotate(16deg) translateY(-4px) scale(0.95, 1.06); }
-  58%  { transform: rotate(-15deg) translateY(-2px); }
-  78%  { transform: rotate(6deg) translateY(0); }
-  100% { transform: rotate(-7deg) translateY(0); }
+  0%   { transform: rotate(var(--egg-tilt, -7deg)) translateY(0); }
+  18%  { transform: rotate(calc(var(--egg-tilt, -7deg) - 15deg)) translateY(-6px) scale(1.08, 0.93); }
+  38%  { transform: rotate(calc(var(--egg-tilt, -7deg) + 23deg)) translateY(-4px) scale(0.95, 1.06); }
+  58%  { transform: rotate(calc(var(--egg-tilt, -7deg) - 8deg)) translateY(-2px); }
+  78%  { transform: rotate(calc(var(--egg-tilt, -7deg) + 13deg)) translateY(0); }
+  100% { transform: rotate(var(--egg-tilt, -7deg)) translateY(0); }
 }
 
 @keyframes egg-drop-in {
-  0%   { opacity: 0; transform: rotate(-14deg) translateY(-14px) scale(0.72); }
-  60%  { opacity: 1; transform: rotate(-4deg) translateY(1px) scale(1.04, 0.95); }
-  82%  { transform: rotate(-9deg) translateY(-2px) scale(0.98, 1.02); }
-  100% { opacity: 1; transform: rotate(-7deg) translateY(0) scale(1); }
+  0%   { opacity: 0; transform: rotate(calc(var(--egg-tilt, -7deg) - 7deg)) translateY(-14px) scale(0.72); }
+  60%  { opacity: 1; transform: rotate(calc(var(--egg-tilt, -7deg) + 3deg)) translateY(1px) scale(1.04, 0.95); }
+  82%  { transform: rotate(calc(var(--egg-tilt, -7deg) - 2deg)) translateY(-2px) scale(0.98, 1.02); }
+  100% { opacity: 1; transform: rotate(var(--egg-tilt, -7deg)) translateY(0) scale(1); }
 }
 
 .egg-fleck {
