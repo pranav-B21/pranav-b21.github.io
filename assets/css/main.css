@@ -1545,6 +1545,17 @@ body {
   display: block;
 }
 
+.writeup-media--natural {
+  aspect-ratio: auto;
+}
+
+.writeup-media--natural img,
+.writeup-media--natural video {
+  height: auto;
+  max-height: 540px;
+  object-fit: contain;
+}
+
 .writeup-media-slot {
   display: flex;
   flex-direction: column;
@@ -1639,6 +1650,16 @@ body {
 
 .writeup-section p:last-child {
   margin-bottom: 0;
+}
+
+.writeup-body code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  padding: 1px 5px;
+  border: 1px solid var(--writeup-rule);
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--writeup-accent);
 }
 
 .writeup-callout {

@@ -63,9 +63,9 @@ window.SITE_CONFIG = {
   media: {
     strikerl: {
       title: "StrikeRL — 17-DOF Humanoid Soccer Control",
-      kind: "image",
-      src: "strike_rl.png",
-      poster: "",
+      kind: "video",
+      src: "humanoid_kick.mp4",
+      poster: "strike_rl.png",
       caption:
         "Target-conditioned Brax PPO policy on MuJoCo/MJX — 17-DOF standing humanoid striking at 5.3 m/s within 9 cm of target.",
       href: "projects/strikerl.html",
@@ -78,8 +78,8 @@ window.SITE_CONFIG = {
       poster: "",
       caption:
         "Local RLM CLI offloading codebase analysis to Qwen 3.5 via Ollama to extend Claude Code context by 10M+ tokens.",
-      href: "https://github.com/pranav-B21/recurse",
-      hrefLabel: "View on GitHub ↗",
+      href: "projects/recurse.html",
+      hrefLabel: "Read case study →",
     },
     apanto: {
       title: "Apanto — Intelligent AI Model Router",
@@ -88,8 +88,8 @@ window.SITE_CONFIG = {
       poster: "",
       caption:
         "Multi-provider prompt router scoring latency, cost, and accuracy across OpenAI, Anthropic, Gemini, DeepSeek, Groq, and self-hosted Hugging Face models.",
-      href: "https://github.com/pranav-B21/Apanto",
-      hrefLabel: "View on GitHub ↗",
+      href: "projects/apanto.html",
+      hrefLabel: "Read case study →",
     },
   },
 };
