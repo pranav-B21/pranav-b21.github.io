@@ -63,14 +63,9 @@ window.SITE_CONFIG = {
   media: {
     strikerl: {
       title: "StrikeRL — 17-DOF Humanoid Soccer Control",
-      // Place your rollout in assets/media/ and switch to:
-      // kind: "video", src: "assets/media/strikerl-demo.mp4", poster: "assets/media/strikerl-poster.png"
-      // or:
-      // kind: "image", src: "assets/media/strikerl.png"
-      kind: "slot",
-      src: "",
+      kind: "image",
+      src: "strike_rl.png",
       poster: "",
-      slotText: "demo video / img",
       caption:
         "Target-conditioned Brax PPO policy on MuJoCo/MJX — 17-DOF standing humanoid striking at 5.3 m/s within 9 cm of target.",
       href: "projects/strikerl.html",
