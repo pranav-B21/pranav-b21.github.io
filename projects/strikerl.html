@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StrikeRL — Pranav Belligundu</title>
+  <meta name="description" content="StrikeRL: End-to-end deep reinforcement learning for contact-rich 17-DOF humanoid soccer control on MuJoCo/MJX with Brax PPO." />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("pb-theme");
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+  <canvas id="ambient-stage" class="ambient-stage" data-sculptures="false" aria-hidden="true"></canvas>
+
+  <div class="corner-controls">
+    <button id="theme-toggle" class="corner-btn" type="button" aria-pressed="false">dark mode</button>
+    <span class="corner-sep" aria-hidden="true">/</span>
+    <button id="motion-toggle" class="corner-btn" type="button" aria-pressed="false">pause motion</button>
+  </div>
+
+  <article class="writeup">
+    <div class="writeup-wrap">
+      <a class="writeup-back" href="../index.html">&larr; back to pranav belligundu</a>
+
+      <header class="writeup-head">
+        <p class="writeup-kicker">PROJECT WRITE-UP · JULY 2026 · PHYSICAL INTELLIGENCE / RL</p>
+        <h1>StrikeRL: Contact-Rich Humanoid Soccer Control on MuJoCo / MJX</h1>
+        <p class="writeup-lead">
+          An end-to-end GPU-parallel reinforcement learning pipeline for dynamic bipedal kicking —
+          scaling from target-conditioned directional striking to a 17-DOF standing humanoid balancing
+          through full-power ball contact.
+        </p>
+
+        <div class="writeup-specs">
+          <div>
+            <span>SIMULATOR</span>
+            <strong>MuJoCo / MJX</strong>
+          </div>
+          <div>
+            <span>OPTIMIZER</span>
+            <strong>Brax PPO (JAX)</strong>
+          </div>
+          <div>
+            <span>EMBODIMENT</span>
+            <strong>17-DOF Standing Humanoid</strong>
+          </div>
+          <div>
+            <span>TARGET ARC</span>
+            <strong>&plusmn;25&deg; Conditioned</strong>
+          </div>
+        </div>
+
+        <figure class="writeup-banner">
+          <div class="writeup-media" data-media-key="strikerl" data-path-prefix="../">
+            <div class="writeup-media-slot">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="4.5" width="19" height="15" rx="2" />
+                <path d="M10 9.5 15 12l-5 2.5v-5Z" />
+              </svg>
+              <strong>StrikeRL Demo Video / Rollout Slot</strong>
+              <p>
+                Drop an <code>.mp4</code> rollout or screenshot into <code>assets/media/</code> and
+                update <code>media.strikerl</code> in <code>assets/js/site-config.js</code> to render it here and on the homepage.
+              </p>
+            </div>
+          </div>
+          <figcaption>MuJoCo/MJX rollout — 17-DOF humanoid policy balancing through dynamic ball impact.</figcaption>
+        </figure>
+      </header>
+
+      <div class="writeup-grid">
+        <nav class="writeup-toc" aria-label="Contents">
+          <span>Contents</span>
+          <a href="#problem">01 / Problem</a>
+          <a href="#pipeline">02 / Pipeline</a>
+          <a href="#rewards">03 / Scaling to 17-DOF</a>
+          <a href="#results">04 / Results</a>
+        </nav>
+
+        <div class="writeup-body">
+          <section class="writeup-section" id="problem">
+            <h2>01 / Why Contact-Rich Striking Is Hard</h2>
+            <p>
+              Kicking a soccer ball while standing upright couples two competing control objectives:
+              generating high foot velocity along a precise target vector while keeping center-of-mass
+              stability over a single planted support foot during impulsive contact.
+            </p>
+            <div class="writeup-callout">
+              <span>CORE INSIGHT</span>
+              <p>
+                Fast GPU-parallel contact simulation in MJX makes it practical to iterate on reward
+                structure and curriculum progression directly, letting policies discover coordinated
+                hip, torso, and swing-leg momentum without hand-tuned reference trajectories.
+              </p>
+            </div>
+          </section>
+
+          <section class="writeup-section" id="pipeline">
+            <h2>02 / Simulation &amp; Training Pipeline</h2>
+            <p>
+              StrikeRL is built end-to-end in Python and JAX on top of MuJoCo/MJX and Brax PPO.
+              Running thousands of vectorized physics environments directly on GPU eliminates the
+              CPU-GPU simulation bottleneck typical of contact-heavy robotics tasks.
+            </p>
+            <dl class="writeup-dl">
+              <div>
+                <dt>Physics Backend</dt>
+                <dd>MuJoCo / MJX with contact dynamics between rigid swing foot, ground plane, and free-rolling soccer ball.</dd>
+              </div>
+              <div>
+                <dt>Policy Optimization</dt>
+                <dd>GPU-parallel Brax PPO with target-angle conditioning sampled across a continuous &plusmn;25&deg; target arc.</dd>
+              </div>
+              <div>
+                <dt>Observation Space</dt>
+                <dd>Proprioceptive joint states &amp; velocities, root orientation, relative ball pose, and conditioned target vector.</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="writeup-section" id="rewards">
+            <h2>03 / Multi-Term Balance &amp; Strike Reward</h2>
+            <p>
+              Moving from an isolated kicking mechanism to a full 17-DOF standing humanoid introduces
+              severe exploration collapse: naive ball-velocity rewards cause the agent to dive into the
+              ball and topple immediately.
+            </p>
+            <p>
+              A structured multi-term reward decomposes the motion into upright posture preservation,
+              support-foot stability, approach alignment, directional contact impulse, and target-line
+              ball tracking — enabling the full 17-DOF body to swing cleanly through contact without
+              sacrificing balance.
+            </p>
+          </section>
+
+          <section class="writeup-section" id="results">
+            <h2>04 / Quantitative Results</h2>
+            <div class="writeup-metrics">
+              <div>
+                <strong>100%</strong>
+                <span>Directional hit rate across &plusmn;25&deg; target arc (5 cm mean error)</span>
+              </div>
+              <div>
+                <strong>5.3 m/s</strong>
+                <span>17-DOF standing humanoid ball strike velocity</span>
+              </div>
+              <div>
+                <strong>9 cm</strong>
+                <span>Standing 17-DOF humanoid mean target accuracy</span>
+              </div>
+            </div>
+            <p>
+              Across the &plusmn;25&deg; conditioned arc, the target-conditioned policy reached a 100%
+              directional hit rate with 5 cm mean error. Scaled up to the 17-DOF standing humanoid with
+              multi-term balance shaping, the agent maintains upright recovery while striking at 5.3 m/s
+              within 9 cm of the target.
+            </p>
+          </section>
+        </div>
+      </div>
+
+      <footer class="writeup-foot">
+        <a href="../index.html">&larr; Back to homepage</a>
+        <span>Pranav Belligundu · StrikeRL</span>
+      </footer>
+    </div>
+  </article>
+
+  <script src="../assets/js/site-config.js"></script>
+  <script src="../assets/js/theme.js"></script>
+  <script src="../assets/js/grid-physics.js"></script>
+  <script src="../assets/js/gallery-modal.js"></script>
+</body>
+</html>

@@ -1,669 +1,151 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Pranav Belligundu</title>
-    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pranav Belligundu</title>
+  <meta name="description" content="Pranav Belligundu — UT Austin Statistics & Data Science + Mathematics, ML Research & Engineering." />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("pb-theme");
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         }
-
-        body {
-            font-family: 'Lato', sans-serif;
-            background: #fff;
-            color: #333;
-            line-height: 1.7;
-            font-size: 15px;
-        }
-
-        /* ── Nav ── */
-        nav {
-            position: sticky;
-            top: 0;
-            background: #fff;
-            border-bottom: 1px solid #e0e0e0;
-            z-index: 100;
-            padding: 0 2rem;
-        }
-
-        nav .nav-inner {
-            max-width: 900px;
-            margin: 0 auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            height: 52px;
-        }
-
-        nav .nav-name {
-            font-family: 'Merriweather', serif;
-            font-size: 1rem;
-            font-weight: 700;
-            color: #1a1a1a;
-            text-decoration: none;
-        }
-
-        nav ul {
-            list-style: none;
-            display: flex;
-            gap: 1.8rem;
-        }
-
-        nav ul a {
-            text-decoration: none;
-            color: #555;
-            font-size: 0.88rem;
-            letter-spacing: 0.02em;
-            transition: color 0.2s;
-        }
-
-        nav ul a:hover {
-            color: #2563eb;
-        }
-
-        /* ── Main wrapper ── */
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 3rem 2rem 5rem;
-        }
-
-        /* ── Profile section ── */
-        .profile {
-            display: flex;
-            gap: 3rem;
-            align-items: flex-start;
-            margin-bottom: 3.5rem;
-        }
-
-        .profile-photo {
-            flex-shrink: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .profile-photo img {
-            width: 170px;
-            height: 170px;
-            object-fit: cover;
-            border-radius: 50%;
-            border: 3px solid #e5e7eb;
-            display: block;
-        }
-
-        .profile-info h1 {
-            font-family: 'Merriweather', serif;
-            font-size: 1.9rem;
-            font-weight: 700;
-            color: #111;
-            margin-bottom: 0.3rem;
-        }
-
-        .profile-info .subtitle {
-            font-size: 0.95rem;
-            color: #555;
-            margin-bottom: 0.15rem;
-        }
-
-        .profile-info .institution {
-            font-size: 0.92rem;
-            color: #666;
-            margin-bottom: 1.2rem;
-        }
-
-        .profile-links {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-            width: 170px;
-        }
-
-        .profile-links a {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.4rem;
-            padding: 0.35rem 0.85rem;
-            border: 1px solid #d1d5db;
-            border-radius: 4px;
-            text-decoration: none;
-            color: #374151;
-            font-size: 0.83rem;
-            transition: all 0.2s;
-            background: #fafafa;
-        }
-
-        .profile-links a:hover {
-            border-color: #2563eb;
-            color: #2563eb;
-            background: #eff6ff;
-        }
-
-        .profile-bio {
-            font-size: 0.95rem;
-            color: #444;
-            line-height: 1.8;
-        }
-
-        /* ── Section shared ── */
-        section {
-            margin-bottom: 3rem;
-        }
-
-        section h2 {
-            font-family: 'Merriweather', serif;
-            font-size: 1.15rem;
-            font-weight: 700;
-            color: #111;
-            border-bottom: 2px solid #e5e7eb;
-            padding-bottom: 0.45rem;
-            margin-bottom: 1.4rem;
-        }
-
-        /* ── Research interests ── */
-        .interests-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.6rem;
-        }
-
-        .interest-tag {
-            background: #eff6ff;
-            color: #1d4ed8;
-            padding: 0.3rem 0.8rem;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            border: 1px solid #bfdbfe;
-        }
-
-        /* ── Education ── */
-        .edu-item {
-            display: flex;
-            gap: 1.2rem;
-            margin-bottom: 1.2rem;
-            align-items: flex-start;
-        }
-
-        .edu-logo {
-            flex-shrink: 0;
-            width: 42px;
-            height: 42px;
-            background: #f3f4f6;
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            color: #6b7280;
-            border: 1px solid #e5e7eb;
-        }
-
-        .edu-body h3 {
-            font-size: 0.95rem;
-            font-weight: 700;
-            color: #111;
-            margin-bottom: 0.1rem;
-        }
-
-        .edu-body .degree {
-            font-size: 0.88rem;
-            color: #555;
-            margin-bottom: 0.1rem;
-        }
-
-        .edu-body .date {
-            font-size: 0.82rem;
-            color: #888;
-        }
-
-        /* ── Experience ── */
-        .exp-item {
-            display: flex;
-            gap: 1.2rem;
-            margin-bottom: 1.4rem;
-            align-items: flex-start;
-        }
-
-        .exp-icon {
-            flex-shrink: 0;
-            width: 42px;
-            height: 42px;
-            background: #f0fdf4;
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.1rem;
-            color: #16a34a;
-            border: 1px solid #bbf7d0;
-        }
-
-        .exp-body h3 {
-            font-size: 0.95rem;
-            font-weight: 700;
-            color: #111;
-            margin-bottom: 0.1rem;
-        }
-
-        .exp-body .role {
-            font-size: 0.88rem;
-            color: #444;
-            margin-bottom: 0.1rem;
-        }
-
-        .exp-body .exp-meta {
-            font-size: 0.82rem;
-            color: #888;
-            margin-bottom: 0.4rem;
-        }
-
-        .exp-body p {
-            font-size: 0.88rem;
-            color: #555;
-            line-height: 1.65;
-        }
-
-        /* ── Papers ── */
-        .paper-item {
-            margin-bottom: 2rem;
-            padding-bottom: 2rem;
-            border-bottom: 1px solid #f0f0f0;
-        }
-
-        .paper-item:last-child {
-            border-bottom: none;
-            margin-bottom: 0;
-            padding-bottom: 0;
-        }
-
-        .paper-title {
-            font-size: 1.08rem;
-            font-weight: 700;
-            color: #111;
-            margin-bottom: 0.3rem;
-            line-height: 1.45;
-        }
-
-        .paper-venue-row {
-            font-size: 0.87rem;
-            color: #555;
-            margin-bottom: 0.25rem;
-        }
-
-        .paper-authors {
-            font-size: 0.85rem;
-            color: #555;
-            margin-bottom: 0.4rem;
-        }
-
-        .paper-authors .me {
-            font-weight: 700;
-            color: #333;
-        }
-
-        .paper-links {
-            display: flex;
-            gap: 0.35rem;
-            flex-wrap: wrap;
-            margin-bottom: 0.55rem;
-        }
-
-        .paper-link-btn {
-            font-size: 0.78rem;
-            color: #2563eb;
-            text-decoration: none;
-            border: 1px solid #bfdbfe;
-            padding: 0.12rem 0.55rem;
-            border-radius: 3px;
-            background: #eff6ff;
-            transition: background 0.15s;
-        }
-
-        .paper-link-btn:hover {
-            background: #dbeafe;
-        }
-
-        .paper-abstract {
-            font-size: 0.87rem;
-            color: #555;
-            line-height: 1.7;
-        }
-
-        .paper-badge {
-            display: inline-block;
-            padding: 0.14rem 0.55rem;
-            border-radius: 10px;
-            font-size: 0.74rem;
-            font-weight: 700;
-            letter-spacing: 0.02em;
-            vertical-align: middle;
-        }
-
-        .badge-preprint {
-            background: #eff6ff;
-            color: #1d4ed8;
-            border: 1px solid #bfdbfe;
-        }
-
-        .badge-inprogress {
-            background: #fef9c3;
-            color: #854d0e;
-            border: 1px solid #fde68a;
-        }
-
-        /* ── Projects ── */
-        .projects-list {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .project-item {
-            display: flex;
-            gap: 1.5rem;
-            align-items: center;
-            margin-bottom: 2rem;
-            padding-bottom: 2rem;
-            border-bottom: 1px solid #f0f0f0;
-        }
-
-        .project-item:last-child {
-            border-bottom: none;
-            margin-bottom: 0;
-            padding-bottom: 0;
-        }
-
-        .project-thumb {
-            flex-shrink: 0;
-            width: 200px;
-        }
-
-        .project-thumb img {
-            width: 100%;
-            border-radius: 6px;
-            border: 1px solid #e5e7eb;
-            display: block;
-        }
-
-        .project-content h3 {
-            font-size: 1rem;
-            font-weight: 700;
-            margin-bottom: 0.4rem;
-            color: #111;
-        }
-
-        .project-content p {
-            font-size: 0.87rem;
-            color: #555;
-            line-height: 1.65;
-            margin-bottom: 0.6rem;
-        }
-
-        .project-content .project-stack {
-            font-size: 0.78rem;
-            color: #888;
-            margin-bottom: 0.55rem;
-        }
-
-        .project-content a {
-            font-size: 0.82rem;
-            color: #2563eb;
-            text-decoration: none;
-        }
-
-        .project-content a:hover {
-            text-decoration: underline;
-        }
-
-        /* ── Footer ── */
-        footer {
-            border-top: 1px solid #e5e7eb;
-            text-align: center;
-            padding: 1.5rem 2rem;
-            font-size: 0.8rem;
-            color: #9ca3af;
-        }
-
-        /* ── Responsive ── */
-        @media (max-width: 640px) {
-            .profile {
-                flex-direction: column;
-                align-items: center;
-                text-align: center;
-            }
-
-nav ul {
-                gap: 1rem;
-            }
-
-            .project-item {
-                flex-direction: column;
-                gap: 1rem;
-            }
-
-            .project-thumb {
-                width: 100%;
-            }
-        }
-
-        /* ── Bullet list inside exp/edu ── */
-        .bullet-list {
-            margin: 0.4rem 0 0 1rem;
-            padding: 0;
-            list-style: disc;
-        }
-
-        .bullet-list li {
-            font-size: 0.87rem;
-            color: #555;
-            line-height: 1.65;
-            margin-bottom: 0.15rem;
-        }
-    </style>
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/main.css" />
 </head>
 <body>
+  <div class="page-shell">
+    <canvas id="ambient-stage" class="ambient-stage" data-sculptures="true" aria-hidden="true"></canvas>
 
-<nav>
-    <div class="nav-inner">
-        <a class="nav-name" href="#home">Pranav Belligundu</a>
-        <ul>
-            <li><a href="#about">About</a></li>
-            <li><a href="#education">Education</a></li>
-            <li><a href="#papers">Papers</a></li>
-            <li><a href="#experience">Experience</a></li>
-            <li><a href="#projects">Projects</a></li>
+    <div class="corner-controls">
+      <button id="theme-toggle" class="corner-btn" type="button" aria-pressed="false">dark mode</button>
+      <span class="corner-sep" aria-hidden="true">/</span>
+      <button id="motion-toggle" class="corner-btn" type="button" aria-pressed="false">pause motion</button>
+    </div>
+
+    <main class="reading-col">
+      <header>
+        <h1>Pranav Belligundu</h1>
+        <p class="subline">/pruh-nav/ · austin, tx</p>
+      </header>
+
+      <section class="bio-lines" aria-label="About">
+        <p>ML Researcher @ <a class="fx-link" href="https://ideal.ece.utexas.edu" target="_blank" rel="noreferrer"><img src="assets/logos/ideal-lab.svg" alt="" width="15" height="15" class="org-mark org-mark--color" />IDEAL Lab<span class="fx-burst" aria-hidden="true"><svg style="animation-delay:0.62s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><circle cx="8" cy="8" r="2.2" /><path d="M8 1.8v2.5M8 11.7v2.5M1.8 8h2.5M11.7 8h2.5" /></svg><svg style="animation-delay:0.89s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><circle cx="4" cy="4" r="1.5" /><circle cx="12" cy="5" r="1.5" /><circle cx="8" cy="12" r="1.5" /><path d="M5.3 4.8 7.3 10.6M11 6.3 8.8 10.6M5.5 4.2 10.5 4.8" /></svg><svg style="animation-delay:1.16s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M8 2 9.4 6.6 14 8 9.4 9.4 8 14 6.6 9.4 2 8 6.6 6.6Z" /></svg><svg style="animation-delay:1.43s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><circle cx="4" cy="4" r="1.5" /><circle cx="12" cy="5" r="1.5" /><circle cx="8" cy="12" r="1.5" /><path d="M5.3 4.8 7.3 10.6M11 6.3 8.8 10.6" /></svg><svg style="animation-delay:1.70s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M2.5 11.5 6 7.5 9.2 9.5 13.5 4.5" /><path d="M10.8 4.5h2.7v2.7" /></svg><svg style="animation-delay:1.97s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1"><circle cx="8" cy="8" r="2.2" /><path d="M8 1.8v2.5M8 11.7v2.5" /></svg></span></a>, training RL-driven LLM recommenders.</p>
+
+        <p>Previously ML Engineering Intern @ <a class="fx-link" href="https://www.workday.com" target="_blank" rel="noreferrer"><img src="assets/logos/workday.png" alt="" width="15" height="15" class="org-mark org-mark--color" />Workday<span class="fx-burst fx-workday" aria-hidden="true"><svg style="animation-delay:0.62s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M3 10a5 5 0 0 1 10 0" /></svg><svg style="animation-delay:0.89s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><rect x="2.5" y="3.5" width="4" height="4" rx="1" /><rect x="9.5" y="8.5" width="4" height="4" rx="1" /><path d="M6.5 5.5h3v3" /></svg><svg style="animation-delay:1.16s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M9 1.8 4 9h4l-1 5.2L12 7H8l1-5.2Z" /></svg><svg style="animation-delay:1.43s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M3 10a5 5 0 0 1 10 0" /></svg><svg style="animation-delay:1.70s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><rect x="2.5" y="3.5" width="4" height="4" rx="1" /><rect x="9.5" y="8.5" width="4" height="4" rx="1" /><path d="M6.5 5.5h3v3" /></svg><svg style="animation-delay:1.97s" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M9 1.8 4 9h4l-1 5.2L12 7H8l1-5.2Z" /></svg></span></a> (Self-Service Agent).</p>
+
+        <p class="bio-earlier">Earlier @ <a href="https://www.bloombergindustry.com" target="_blank" rel="noreferrer"><img src="assets/logos/bloomberg-industry.jpg" alt="" width="12" height="12" class="org-mark org-mark--sm" />Bloomberg Regology</a>, <a href="https://med.stanford.edu" target="_blank" rel="noreferrer"><img src="assets/logos/stanford.png" alt="" width="12" height="12" class="org-mark org-mark--sm" />Stanford Medicine</a>.</p>
+
+        <p>Studying Math &amp; Statistics at <a class="fx-link" href="https://www.utexas.edu" target="_blank" rel="noreferrer"><img src="assets/logos/utexas.png" alt="" width="15" height="15" class="org-mark org-mark--color" />UT Austin<span class="fx-burst fx-math" aria-hidden="true"><span style="animation-delay:0.62s">&epsilon;</span><span style="animation-delay:0.89s">&forall;</span><span style="animation-delay:1.16s">&delta;</span><span style="animation-delay:1.43s">&sum;</span><span style="animation-delay:1.70s">&exist;</span><span style="animation-delay:1.97s">&int;</span></span></a>.</p>
+
+        <p>Into frontier AI (RL, LLMs, physical intelligence), <a href="https://letterboxd.com/pranavb21/" target="_blank" rel="noreferrer">films</a> &amp; <a href="https://www.instagram.com/belli.cam/" target="_blank" rel="noreferrer">film photos</a>.</p>
+      </section>
+
+      <section class="section-block" id="projects" aria-labelledby="projects-heading">
+        <h2 id="projects-heading">Projects</h2>
+        <ul class="work-list">
+          <li>
+            <div class="work-row">
+              <div class="work-copy">
+                <a href="projects/strikerl.html">StrikeRL</a>
+                <span class="work-tags">Reinforcement Learning, Humanoid Control, MuJoCo / JAX</span>
+              </div>
+              <button
+                type="button"
+                class="thumb-btn"
+                data-media-key="strikerl"
+                aria-label="Preview StrikeRL media"
+                title="Preview StrikeRL screenshot or demo video"
+              ></button>
+            </div>
+          </li>
+
+          <li>
+            <div class="work-row">
+              <div class="work-copy">
+                <a href="https://github.com/pranav-B21/recurse" target="_blank" rel="noreferrer">Recurse</a>
+                <span class="work-tags">MCP Server, Recursive Language Models, Ollama</span>
+              </div>
+              <button
+                type="button"
+                class="thumb-btn"
+                data-media-key="recurse"
+                aria-label="Preview Recurse screenshot"
+                title="Inspect Recurse screenshot"
+              ></button>
+            </div>
+          </li>
+
+          <li>
+            <div class="work-row">
+              <div class="work-copy">
+                <a href="https://github.com/pranav-B21/Apanto" target="_blank" rel="noreferrer">Apanto</a>
+                <span class="work-tags">AI Model Router, FastAPI, Multi-Provider Inference</span>
+              </div>
+              <button
+                type="button"
+                class="thumb-btn"
+                data-media-key="apanto"
+                aria-label="Preview Apanto screenshot"
+                title="Inspect Apanto screenshot"
+              ></button>
+            </div>
+          </li>
         </ul>
+      </section>
+
+      <section class="section-block" id="writing" aria-labelledby="writing-heading">
+        <h2 id="writing-heading">Writing</h2>
+        <ul>
+          <li>
+            <a href="https://arxiv.org/abs/2605.07129" target="_blank" rel="noreferrer">RRCM: Ranking-Driven Retrieval over Collaborative and Meta Memories for LLM Recommendation</a>
+            <span class="work-tags">arXiv:2605.07129 · Reinforcement Learning, LLM Recommendation, GRPO</span>
+          </li>
+        </ul>
+      </section>
+
+      <div id="music-mount" class="music-mount"></div>
+
+      <footer class="contact-bar">
+        <a href="https://linkedin.com/in/pranav-belligundu/" target="_blank" rel="noreferrer">LinkedIn</a>
+        <a href="https://github.com/pranav-B21" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://x.com/pranavbel" target="_blank" rel="noreferrer">X</a>
+        <a href="Pranav_Belligundu_Resume_ML.pdf" target="_blank" rel="noreferrer">Resume</a>
+        <a href="https://letterboxd.com/pranavb21/" target="_blank" rel="noreferrer">Letterboxd</a>
+        <a href="https://www.instagram.com/belli.cam/" target="_blank" rel="noreferrer">@belli.cam</a>
+        <p class="contact-email">
+          Email: <a href="mailto:pranav.belligundu@utexas.edu">pranav.belligundu [at] utexas [dot] edu</a>
+        </p>
+      </footer>
+    </main>
+  </div>
+
+  <dialog id="preview-modal" class="preview-modal" aria-labelledby="preview-modal-title">
+    <header class="preview-modal-head">
+      <span id="preview-modal-title" class="preview-modal-title"></span>
+      <button id="preview-modal-close" class="preview-modal-close" type="button" aria-label="Close preview">&times;</button>
+    </header>
+    <div id="preview-modal-stage" class="preview-modal-stage"></div>
+    <div class="preview-modal-foot">
+      <span id="preview-modal-caption"></span>
+      <a id="preview-modal-link" href="#" target="_blank" rel="noreferrer"></a>
     </div>
-</nav>
+  </dialog>
 
-<div class="container" id="home">
-
-    <!-- ── Profile ── -->
-    <div class="profile" id="about">
-        <div class="profile-photo">
-            <img src="myself.png" alt="Pranav Belligundu" />
-            <div class="profile-links">
-                <a href="https://linkedin.com/in/pranav-belligundu/" target="_blank">
-                    <i class="fab fa-linkedin"></i> LinkedIn
-                </a>
-                <a href="https://github.com/pranav-B21" target="_blank">
-                    <i class="fab fa-github"></i> GitHub
-                </a>
-                <a href="mailto:pranav.belligundu@utexas.edu">
-                    <i class="fas fa-envelope"></i> Email
-                </a>
-                <a href="Pranav_Belligundu_Resume_ML.pdf" target="_blank">
-                    <i class="fas fa-file-alt"></i> Resume / CV
-                </a>
-            </div>
-        </div>
-        <div class="profile-info">
-            <h1>Pranav Belligundu</h1>
-            <p class="subtitle">B.S. Statistics &amp; Data Science &amp; B.S. Mathematics · Minor in Computer Science</p>
-            <p class="institution">The University of Texas at Austin &nbsp;·&nbsp; Austin, TX</p>
-
-            <p class="profile-bio">
-                I'm an undergraduate researcher at UT Austin pursuing a double degree in Statistics &amp; Data Science and Mathematics with a Minor in Computer Science. My research, conducted at the IDEAL Lab under Prof. Joydeep Ghosh, focuses on reinforcement-learning-trained LLM recommenders that learn when and what evidence to retrieve. More broadly, I am interested in contributing to frontier ML/AI — spanning physical intelligence, reinforcement learning, and large language models. I've worked across academic research and industry in ML engineering and software development. Outside of work, I enjoy sports (volleyball and soccer), thrifting, and cooking. I also love films (<a href="https://letterboxd.com/pranavb21/" target="_blank" style="color:#2563eb;text-decoration:none;">Letterboxd</a>) and shoot film photography (<a href="https://www.instagram.com/belli.cam/" target="_blank" style="color:#2563eb;text-decoration:none;">@belli.cam</a>).
-            </p>
-        </div>
-    </div>
-
-    <!-- ── Research Interests ── -->
-    <section>
-        <h2>Research Interests</h2>
-        <div class="interests-list">
-            <span class="interest-tag">Physical Intelligence</span>
-            <span class="interest-tag">Reinforcement Learning</span>
-            <span class="interest-tag">Frontier LLMs</span>
-            <span class="interest-tag">Recommender Systems</span>
-            <span class="interest-tag">Self-Driving</span>
-            <span class="interest-tag">Vision-Language-Action Models</span>
-            <span class="interest-tag">Agentic AI</span>
-            <span class="interest-tag">AGI</span>
-            <span class="interest-tag">Machine Learning</span>
-            <span class="interest-tag">Natural Language Processing</span>
-        </div>
-    </section>
-
-    <!-- ── Education ── -->
-    <section id="education">
-        <h2>Education</h2>
-
-        <div class="edu-item">
-            <div class="edu-logo"><i class="fas fa-university"></i></div>
-            <div class="edu-body">
-                <h3>The University of Texas at Austin</h3>
-                <p class="degree">B.S. Statistics &amp; Data Science &amp; B.S. Mathematics (Double Degree)<br>
-                Minor in Computer Science</p>
-                <p class="date">Aug 2024 – May 2028</p>
-            </div>
-        </div>
-
-    </section>
-
-    <!-- ── Papers ── -->
-    <section id="papers">
-        <h2>Papers</h2>
-
-        <div class="paper-item">
-            <p class="paper-title"><a href="https://arxiv.org/abs/2605.07129" target="_blank" style="color:inherit;text-decoration:none;">RRCM: Ranking-Driven Retrieval over Collaborative and Meta Memories for LLM Recommendation</a></p>
-            <p class="paper-venue-row"><span class="paper-badge badge-preprint">arXiv Preprint</span> &nbsp;<a href="https://arxiv.org/abs/2605.07129" target="_blank" style="color:#2563eb;text-decoration:none;">arXiv:2605.07129</a> [cs.IR], 2026</p>
-            <p class="paper-authors">Shijun Li, <span class="me">Pranav Belligundu</span>, Tianxin Wei, Wooseong Yang, Yu Wang, Joydeep Ghosh</p>
-            <p class="paper-abstract">LLM-based recommenders struggle to build decision-relevant context from heterogeneous evidence: fixed prompts and static retrieval pipelines make it hard to know what information helps each instance, and rich metadata and interaction records quickly overwhelm the context window. RRCM is a ranking-driven retrieval-and-reasoning framework over collaborative and metadata memories for agentic recommendation. Starting from a lightweight user-history context, the model learns whether to recommend directly, retrieve collaborative evidence, retrieve item metadata, or interleave both through reasoning, with both memories accessed through a unified natural-language retrieval interface. The memory-reading policy is optimized with an outcome-only ranking reward via group relative policy optimization (GRPO), so retrieval decisions are driven directly by final top-k recommendation quality. RRCM significantly outperforms traditional baselines and diverse LLM-based recommendation approaches.</p>
-        </div>
-    </section>
-
-    <!-- ── Experience ── -->
-    <section id="experience">
-        <h2>Experience</h2>
-
-        <div class="exp-item">
-            <div class="exp-body">
-                <h3>Machine Learning Engineering Intern — Workday</h3>
-                <p class="exp-meta">May 2026 – Aug 2026 &nbsp;·&nbsp; Pleasanton, CA</p>
-                <ul class="bullet-list">
-                    <li>Engineered features for Workday's Self-Service Agent that uses 60+ tools to answer questions and execute workflows</li>
-                    <li>Standardized ~250 LangChain evaluations, boosting agent completion to 92% by fixing tool-selection and node errors</li>
-                    <li>Designed a LangGraph recommendation system to generate clickable follow-ups, used 8.6K times per month by clients</li>
-                    <li>Built a parallel fan-out/fan-in node architecture, overlapping a 1.25s LLM call to meet production p95 latency target</li>
-                </ul>
-            </div>
-        </div>
-
-        <div class="exp-item">
-            <div class="exp-body">
-                <h3>Machine Learning Undergraduate Researcher — UT Austin IDEAL Lab</h3>
-                <p class="exp-meta">Sept 2025 – Present &nbsp;·&nbsp; Austin, TX</p>
-                <ul class="bullet-list">
-                    <li>Research under Prof. Joydeep Ghosh and Shijun Li on RL-trained LLM recommenders with adaptive evidence retrieval</li>
-                    <li>Co-authored <a href="#papers" style="color:#2563eb;text-decoration:none;">RRCM</a>, which trains Qwen3-1.7B with GRPO to decide whether to query user histories or item metadata</li>
-                    <li>Designed 8 reward systems for Qwen3-1.7B, raising relevant recommendations from 16.6% to 27.3% over baseline</li>
-                    <li>Ran verl with Slurm on TACC, tuning group size, batch size, and gradient accumulation for rollout throughput</li>
-                </ul>
-            </div>
-        </div>
-
-        <div class="exp-item">
-            <div class="exp-body">
-                <h3>Software Engineering Intern — Briq</h3>
-                <p class="exp-meta">Jun 2025 – Aug 2025 &nbsp;·&nbsp; Remote</p>
-                <ul class="bullet-list">
-                    <li>Developed and deployed integration tests across 10+ microservices for an AI-powered invoice processing platform</li>
-                    <li>Automated REST API validation with Postman, verifying 100+ document payloads, cutting QA time by 60%</li>
-                    <li>Reduced release rollbacks 20% through Git CI/CD pipeline optimizations that improved deployment reliability</li>
-                </ul>
-            </div>
-        </div>
-
-        <div class="exp-item">
-            <div class="exp-body">
-                <h3>Machine Learning Engineer Intern — Innoflexion</h3>
-                <p class="exp-meta">May 2025 – Jul 2025 &nbsp;·&nbsp; San Francisco, CA</p>
-                <ul class="bullet-list">
-                    <li>Led two interns to develop a feature in DeepRoot, a platform that prepares enterprise data for GenAI use cases</li>
-                    <li>Developed an MoE architecture that routed structured and unstructured data across 30+ LLMs/SLMs with vLLM</li>
-                    <li>Formulated Data Readiness Index framework that evaluated quality, structure, security, and fairness of input data</li>
-                </ul>
-            </div>
-        </div>
-
-        <div class="exp-item">
-            <div class="exp-body">
-                <h3>Data Science Research Intern / TA — Stanford Medicine</h3>
-                <p class="exp-meta">May 2022 – Jan 2024 &nbsp;·&nbsp; Palo Alto, CA</p>
-                <ul class="bullet-list">
-                    <li>Processed and analyzed RNA-seq data from 76 osteoarthritis patients in R to determine valuable biological insights</li>
-                    <li>Used t-SNE, SVA, and UMAP to extract biological signals and identified 13 genes associated with osteoarthritis</li>
-                    <li>Designed an optimized single-cell RNA-seq workflow and wrote a paper documenting the methodology/results</li>
-                </ul>
-            </div>
-        </div>
-    </section>
-
-    <!-- ── Projects ── -->
-    <section id="projects">
-        <h2>Selected Projects</h2>
-        <div class="projects-list">
-
-            <div class="project-item">
-                <div class="project-thumb">
-                    <img src="recurs_ss.png" alt="Recurse" />
-                </div>
-                <div class="project-content">
-                    <h3>Recurse</h3>
-                    <p>An MCP server for Claude Code that analyzes massive codebases without consuming the agent's token budget. Recurse implements a Recursive Language Model (RLM) pattern: it offloads queries to a local Qwen model running through Ollama, which recursively decomposes the question, walks the repository, and reasons over millions of tokens before returning a single distilled answer to Claude. This keeps the primary context window free while still grounding responses in the full codebase, and supports configurable backends, recursion depth, and iteration limits so the depth of analysis can be tuned per query.</p>
-                    <p class="project-stack">Python · MCP (Model Context Protocol) · Ollama · Qwen 3.5 · OpenAI API · Recursive LLM</p>
-                    <a href="https://github.com/pranav-B21/recurse" target="_blank"><i class="fas fa-external-link-alt"></i> View on GitHub</a>
-                </div>
-            </div>
-
-            <div class="project-item">
-                <div class="project-thumb">
-                    <img src="apanto_ss.png" alt="Apanto" />
-                </div>
-                <div class="project-content">
-                    <h3>Apanto</h3>
-                    <p>An intelligent AI model router that automatically selects the best model for each prompt based on task type and a chosen priority — accuracy, speed, or cost. Apanto classifies the incoming prompt, scores candidate models, and routes across OpenAI, Anthropic, Google Gemini, DeepSeek, and Groq (Llama), while also letting users self-host their own Hugging Face models alongside the premium APIs. The full-stack app pairs a React + TypeScript frontend (Vite, shadcn/ui, Tailwind) with a FastAPI backend, surfacing real-time analytics on latency, cost, and usage, plus AI-powered prompt enhancement, all backed by a Supabase/PostgreSQL store for model scoring and metadata.</p>
-                    <p class="project-stack">React 18 · TypeScript · Vite · Tailwind CSS · shadcn/ui · React Query · FastAPI · Python · Pydantic · PostgreSQL (Supabase) · Hugging Face Transformers · PyTorch · CUDA · OpenAI / Anthropic / Gemini / DeepSeek / Groq APIs</p>
-                    <a href="https://github.com/pranav-B21/Apanto" target="_blank"><i class="fas fa-external-link-alt"></i> View on GitHub</a>
-                </div>
-            </div>
-
-        </div>
-    </section>
-
-
-</div>
-
-<footer>
-    &copy; 2025 Pranav Belligundu &nbsp;·&nbsp; pranav.belligundu@utexas.edu
-</footer>
-
+  <script src="assets/js/site-config.js"></script>
+  <script src="assets/js/theme.js"></script>
+  <script src="assets/js/scene-data.js"></script>
+  <script src="assets/js/grid-physics.js"></script>
+  <script src="assets/js/music-card.js"></script>
+  <script src="assets/js/gallery-modal.js"></script>
 </body>
 </html>
