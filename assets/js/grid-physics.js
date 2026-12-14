@@ -401,7 +401,13 @@
     explode: "ascii shatter",
     cursor: "cursor vortex",
   };
-  const MODE_DURATION = 3.0;
+  const MODE_DURATIONS = {
+    hyper: 4.0,
+    chaos: 6.5,
+    explode: 7.0,
+    cursor: 7.5,
+  };
+  const MODE_DURATION = 7.0;
 
   // Preprocess all scenes (3D-shaded sculptures + curated Mozz line-art + club stadiums/crests)
   const scenePool = [];
@@ -628,12 +634,12 @@
         morph: 0,
       };
     }
-    const period = eggState.mode === "hyper" ? 1.55 : body.period;
+    const period = eggState.mode === "hyper" ? 1.85 : body.period;
     const idx = Math.floor(body.morphClock / period) % len;
     const nextIdx = (idx + 1) % len;
     body.sceneCursor = idx;
     const localT = body.morphClock % period;
-    const morphWindow = eggState.mode === "hyper" ? 0.65 : Math.min(2.4, period * 0.22);
+    const morphWindow = eggState.mode === "hyper" ? 0.75 : Math.min(2.4, period * 0.22);
     const morph = Math.max(0, Math.min(1, (localT - (period - morphWindow)) / morphWindow));
     return {
       currentIdx: body.order[idx],
@@ -991,7 +997,7 @@
     eggState.mode = resolved;
     eggState.lastMode = resolved;
     eggState.timer = 0;
-    eggState.duration = MODE_DURATION;
+    eggState.duration = MODE_DURATIONS[resolved] || MODE_DURATION;
     eggState.repelTimer = 0;
     eggState.rippleCooldown = 0;
 
@@ -1158,7 +1164,7 @@
 
     // Mode: ASCII Shatter & Reassemble
     if (eggState.mode === "explode") {
-      const reassembleStart = eggState.duration - 1.15;
+      const reassembleStart = eggState.duration - 2.2;
       const isReassembling = eggState.timer >= reassembleStart;
       const bodyMap = new Map();
       for (const b of bodies) bodyMap.set(b.id, b);
@@ -1166,7 +1172,7 @@
       const px = pointer.active ? pointer.smoothX : -9999;
       const py = pointer.active ? pointer.smoothY : -9999;
       const pullProgress = isReassembling
-        ? Math.min(1, (eggState.timer - reassembleStart) / 0.95)
+        ? Math.min(1, (eggState.timer - reassembleStart) / 1.9)
         : 0;
 
       for (let i = 0; i < eggState.particles.length; i++) {
@@ -1175,7 +1181,7 @@
           const targetBody = bodyMap.get(p.bodyId);
           const tx = targetBody.x + p.relX;
           const ty = targetBody.y + p.relY;
-          const k = 7.5 + pullProgress * 22;
+          const k = 4.8 + pullProgress * 16;
           p.vx += (tx - p.x) * k * dt;
           p.vy += (ty - p.y) * k * dt;
           const damp = Math.pow(0.84, dt * 60);
