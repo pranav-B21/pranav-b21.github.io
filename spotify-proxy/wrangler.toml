@@ -1,0 +1,6 @@
+name = "pranav-spotify-proxy"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+ALLOWED_ORIGIN = "https://pranav-b21.github.io"

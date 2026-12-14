@@ -920,6 +920,71 @@ body {
 }
 
 /* ============================================================================
+   Visitor Map (Dot-Matrix World Map)
+   ============================================================================ */
+
+.visitor-section {
+  margin-top: 30px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  max-width: 550px;
+}
+
+.visitor-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.visitor-title {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--ink-subtle);
+  letter-spacing: 0.01em;
+}
+
+.visitor-stats {
+  font-size: 10px;
+  color: var(--ink-tags);
+  font-variant-numeric: tabular-nums;
+}
+
+.visitor-canvas-wrap {
+  position: relative;
+  border: 1px solid var(--frame-border);
+  border-radius: 4px;
+  background: var(--surface-grid-bg);
+  overflow: hidden;
+}
+
+.visitor-canvas {
+  display: block;
+  width: 100%;
+}
+
+.visitor-tip {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 3px 7px;
+  border: 1px solid var(--frame-border);
+  border-radius: 3px;
+  background: var(--surface-elevated);
+  color: var(--ink-heading);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+}
+
+.visitor-tip[data-pos="below"] {
+  transform: translate(-50%, 0);
+}
+
+/* ============================================================================
    Responsive & Reduced Motion
    ============================================================================ */
 

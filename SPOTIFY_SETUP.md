@@ -21,6 +21,14 @@ Your site is hosted statically on GitHub Pages (`pranav-b21.github.io`), so priv
 2. Create a free read-only API key at [Last.fm API](https://www.last.fm/api/account/create).
 3. In `assets/js/site-config.js`, set `music.lastFmUser`, `music.lastFmApiKey`, and `music.profileUrl`.
 
+## Live Visitor Map (Cloudflare Worker + KV, Free Tier)
+
+Because GitHub Pages is static, recording visitor locations across sessions uses a tiny Cloudflare Worker (`visitor-map/worker.js`) with Cloudflare's built-in `request.cf` geolocation (no external GeoIP API keys and no IP addresses stored):
+
+1. In the [Cloudflare Dashboard](https://dash.cloudflare.com/), go to **Storage & Databases → Workers KV** and create a namespace named `VISITORS_KV`.
+2. Create a new Worker using `visitor-map/worker.js`, bind your KV namespace as variable name `VISITORS_KV`, and optionally set environment variable `ALLOWED_ORIGIN` = `https://pranav-b21.github.io`.
+3. Paste the deployed Worker URL into `visitorMap.endpointUrl` in `assets/js/site-config.js`.
+
 ## Adding Project Screenshots or Videos
 
 Drop any image (`.png`/`.jpg`/`.webp`) or video (`.mp4`/`.webm`) into `assets/media/` and update `media` in `assets/js/site-config.js`:

@@ -1,10 +1,22 @@
-// Central site configuration for live music playback and project media previews.
+// Central site configuration for live music playback, private analytics, and project media previews.
 window.SITE_CONFIG = {
+  analytics: {
+    // Private dashboard: https://dash.cloudflare.com -> Analytics & Logs -> Web Analytics
+    // Add hostname "pranav-b21.github.io" (JS snippet option) and paste the token from data-cf-beacon.
+    cloudflareToken: "779aeae3c98d40968b0cd98e4807b0c4",
+  },
+
+  visitorMap: {
+    // Deploy `visitor-map/worker.js` to Cloudflare Workers with a KV binding named `VISITORS_KV`
+    // and paste your Worker URL here (e.g. "https://visitor-map.<subdomain>.workers.dev").
+    endpointUrl: "",
+  },
+
   music: {
     profileUrl: "https://open.spotify.com/",
 
     // Option 1 (Recommended): Cloudflare Worker URL from `spotify-proxy/worker.js`
-    endpointUrl: "",
+    endpointUrl: "https://pranav-spotify-proxy.pranavbelligundu.workers.dev",
 
     // Option 2 (Zero-backend static option): Last.fm username + public read-only API key
     lastFmUser: "",
