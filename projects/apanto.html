@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apanto · Pranav Belligundu</title>
+  <meta name="description" content="Apanto: Full-stack FastAPI and React AI model router scoring commercial LLM APIs and local Hugging Face checkpoints by accuracy, speed, and cost." />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("pb-theme");
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+  <canvas id="ambient-stage" class="ambient-stage" data-sculptures="false" aria-hidden="true"></canvas>
+
+  <div class="corner-controls">
+    <button id="theme-toggle" class="corner-btn" type="button" aria-pressed="false">dark mode</button>
+    <span class="corner-sep" aria-hidden="true">/</span>
+    <button id="motion-toggle" class="corner-btn" type="button" aria-pressed="false">pause motion</button>
+  </div>
+
+  <article class="writeup">
+    <div class="writeup-wrap">
+      <a class="writeup-back" href="../index.html">&larr; back to pranav belligundu</a>
+
+      <header class="writeup-head">
+        <p class="writeup-kicker">PROJECT WRITE-UP · JUNE–JULY 2025 · MULTI-PROVIDER ROUTING</p>
+        <h1>Apanto: Priority-Weighted Multi-Provider AI Model Router</h1>
+        <p class="writeup-lead">
+          A full-stack FastAPI and React routing layer that classifies incoming prompts, scores
+          commercial APIs alongside locally hosted Hugging Face models against accuracy, speed, and
+          cost profiles, and tracks latency and spend per response.
+        </p>
+
+        <div class="writeup-specs">
+          <div>
+            <span>BACKEND</span>
+            <strong>FastAPI + Supabase Postgres</strong>
+          </div>
+          <div>
+            <span>FRONTEND</span>
+            <strong>React 18 + TypeScript</strong>
+          </div>
+          <div>
+            <span>BACKENDS</span>
+            <strong>5 Cloud APIs + Local HF</strong>
+          </div>
+          <div>
+            <span>SOURCE</span>
+            <strong><a href="https://github.com/pranav-B21/Apanto" target="_blank" rel="noreferrer">pranav-B21/Apanto &nearr;</a></strong>
+          </div>
+        </div>
+
+        <figure class="writeup-banner">
+          <div class="writeup-media writeup-media--natural" data-media-key="apanto" data-path-prefix="../">
+            <div class="writeup-media-slot">
+              <strong>Apanto Chat Interface Screenshot</strong>
+            </div>
+          </div>
+          <figcaption>Apanto chat interface showing automatic model selection, detected task type, and routing metadata.</figcaption>
+        </figure>
+      </header>
+
+      <div class="writeup-grid">
+        <nav class="writeup-toc" aria-label="Contents">
+          <span>Contents</span>
+          <a href="#problem">01 / Problem</a>
+          <a href="#routing">02 / Routing Algorithm</a>
+          <a href="#stack">03 / Multi-Provider Stack</a>
+          <a href="#scope">04 / System Scope</a>
+        </nav>
+
+        <div class="writeup-body">
+          <section class="writeup-section" id="problem">
+            <h2>01 / One Model Rarely Fits Every Prompt</h2>
+            <p>
+              Most LLM apps hardcode a single frontier endpoint. Simple factual queries end up paying
+              the same latency and token bill as complex code generation, while swapping providers means
+              rewriting request payloads, message schemas, and cost accounting every time a new model
+              ships.
+            </p>
+            <div class="writeup-callout">
+              <span>CORE INSIGHT</span>
+              <p>
+                Treating model choice as a lightweight per-request scoring problem lets a single
+                interface balance quality, speed, and price dynamically, mixing hosted commercial APIs
+                with zero-cost local Hugging Face checkpoints under one chat session.
+              </p>
+            </div>
+          </section>
+
+          <section class="writeup-section" id="routing">
+            <h2>02 / Prompt Classification and Epsilon-Greedy Scoring</h2>
+            <p>
+              Every <code>/chat</code> request runs through a deterministic pipeline before dispatch. A
+              keyword analyzer classifies the prompt into <code>coding</code>, <code>math</code>,
+              <code>reasoning</code>, or <code>qa</code>, then pulls candidate models and their
+              per-category scores from Supabase PostgreSQL. At startup, remote endpoints are checked
+              against live availability tests while local Hugging Face models stay registered.
+            </p>
+            <dl class="writeup-dl">
+              <div>
+                <dt>Priority Weights</dt>
+                <dd>Each candidate receives a weighted score combining its category evaluation score, inverse latency (<code>1 / latency</code>), and inverse cost (<code>1 / cost</code>). Accuracy mode weights (0.50, 0.25, 0.25), while speed and cost modes shift 0.60 weight onto their respective terms.</dd>
+              </div>
+              <div>
+                <dt>Exploration (&epsilon; = 0.10)</dt>
+                <dd>After ranking all candidates, the router picks the top model 90% of the time and randomly samples from the top 3 models 10% of the time. Occasional exploration keeps alternate high-scoring models active even if static database metadata drifts.</dd>
+              </div>
+              <div>
+                <dt>Session Context</dt>
+                <dd>An in-memory thread-safe <code>SessionMemory</code> store retains the last 8 conversation turns per <code>session_id</code>, passing formatted history regardless of whether the next turn routes to a different provider or a local checkpoint.</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="writeup-section" id="stack">
+            <h2>03 / Unified Inference and Local Hugging Face Hosting</h2>
+            <p>
+              Behind the router, <code>MultiProviderLLM</code> normalizes chat formatting across OpenAI,
+              Anthropic, Google Gemini, DeepSeek, and Groq, handling differences such as Anthropic
+              system prompts and Gemini content parts. Users can also register any Hugging Face model
+              URL directly from the UI through <code>/host-model</code>.
+            </p>
+            <p>
+              Local models are loaded lazily via <code>transformers</code> on CUDA when a GPU is
+              available (falling back to CPU) and cached in memory. During download and initialization,
+              the backend tracks process RSS memory with <code>psutil</code> and broadcasts
+              stage-by-stage progress over a WebSocket (<code>/ws</code>) to the React client. A
+              separate <code>/improve-prompt</code> endpoint runs a Groq-hosted Llama pass to rewrite
+              vague user prompts before routing.
+            </p>
+          </section>
+
+          <section class="writeup-section" id="scope">
+            <h2>04 / Architecture Summary and Limitations</h2>
+            <div class="writeup-metrics">
+              <div>
+                <strong>5 + HF</strong>
+                <span>Unified backends (OpenAI, Anthropic, Gemini, DeepSeek, Groq, plus local Hugging Face)</span>
+              </div>
+              <div>
+                <strong>20+</strong>
+                <span>Commercial and self-hosted models scored across accuracy, speed, and cost</span>
+              </div>
+              <div>
+                <strong>&epsilon; = 0.10</strong>
+                <span>Top-3 exploration rate over 4 task categories (coding, math, reasoning, qa)</span>
+              </div>
+            </div>
+            <p>
+              Every chat response returns the chosen model, top-3 candidate shortlist, detected task
+              type, wall-clock response time, estimated token count, and per-request cost (zero for
+              local Hugging Face runs) so routing decisions stay visible in the sidebar.
+            </p>
+            <p>
+              Because the current classifier uses rule-based keyword matching and static database
+              scores, routing quality depends on curated benchmark tables rather than online reward
+              feedback. Replacing the heuristic classifier with a learned router and updating model
+              scores from live latency and user ratings are the clear next steps.
+            </p>
+          </section>
+        </div>
+      </div>
+
+      <footer class="writeup-foot">
+        <a href="../index.html">&larr; Back to homepage</a>
+        <a href="https://github.com/pranav-B21/Apanto" target="_blank" rel="noreferrer">GitHub &nearr;</a>
+        <span>Pranav Belligundu · Apanto</span>
+      </footer>
+    </div>
+  </article>
+
+  <script src="../assets/js/site-config.js"></script>
+  <script src="../assets/js/analytics.js"></script>
+  <script src="../assets/js/theme.js"></script>
+  <script src="../assets/js/grid-physics.js"></script>
+  <script src="../assets/js/gallery-modal.js"></script>
+</body>
+</html>

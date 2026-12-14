@@ -184,11 +184,13 @@
 
   function updateSummary(meta) {
     if (isLive && meta) {
+      const visits = meta.totalVisits || locations.reduce((sum, l) => sum + (l.count || 1), 0);
       const cities = meta.cities || locations.length;
       const countries = meta.countries || new Set(locations.map((l) => l.country).filter(Boolean)).size;
+      const visitWord = visits === 1 ? "visit" : "visits";
       const cityWord = cities === 1 ? "city" : "cities";
       const countryWord = countries === 1 ? "country" : "countries";
-      statsEl.textContent = `${cities} ${cityWord} · ${countries} ${countryWord}`;
+      statsEl.textContent = `${visits} ${visitWord} · ${cities} ${cityWord} · ${countries} ${countryWord}`;
     } else {
       statsEl.textContent = "Austin, TX · live map ready";
     }
@@ -427,11 +429,30 @@
     rafId = requestAnimationFrame(frame);
   }
 
+  async function refreshVisitors() {
+    if (!endpoint || document.hidden) return;
+    try {
+      const res = await fetch(endpoint, { method: "GET", cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (Array.isArray(data.locations) && data.locations.length) {
+        isLive = true;
+        locations = data.locations;
+        writeCache(data);
+        updateSummary(data);
+        draw(performance.now() * 0.001);
+      }
+    } catch {}
+  }
+
   window.addEventListener("pb:themechange", () => draw(performance.now() * 0.001));
   window.addEventListener("resize", resize);
   window.addEventListener("beforeunload", () => cancelAnimationFrame(rafId));
 
   loadVisitors().then(() => draw(performance.now() * 0.001));
+  if (endpoint) {
+    window.setInterval(refreshVisitors, 30000);
+  }
   resize();
   rafId = requestAnimationFrame(frame);
 })();

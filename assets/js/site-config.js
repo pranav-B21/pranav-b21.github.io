@@ -64,7 +64,7 @@ window.SITE_CONFIG = {
     strikerl: {
       title: "StrikeRL — 17-DOF Humanoid Soccer Control",
       kind: "video",
-      src: "humanoid_kick.mp4",
+      src: "assets/media/humanoid_kick.mp4",
       poster: "strike_rl.png",
       caption:
         "Target-conditioned Brax PPO policy on MuJoCo/MJX — 17-DOF standing humanoid striking at 5.3 m/s within 9 cm of target.",

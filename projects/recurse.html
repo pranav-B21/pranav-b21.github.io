@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recurse · Pranav Belligundu</title>
+  <meta name="description" content="Recurse: Local Recursive Language Model CLI and stdio MCP server with persistent thread memory and multi-provider presets." />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("pb-theme");
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+  <canvas id="ambient-stage" class="ambient-stage" data-sculptures="false" aria-hidden="true"></canvas>
+
+  <div class="corner-controls">
+    <button id="theme-toggle" class="corner-btn" type="button" aria-pressed="false">dark mode</button>
+    <span class="corner-sep" aria-hidden="true">/</span>
+    <button id="motion-toggle" class="corner-btn" type="button" aria-pressed="false">pause motion</button>
+  </div>
+
+  <article class="writeup">
+    <div class="writeup-wrap">
+      <a class="writeup-back" href="../index.html">&larr; back to pranav belligundu</a>
+
+      <header class="writeup-head">
+        <p class="writeup-kicker">PROJECT WRITE-UP · MAY–JUNE 2026 · LOCAL INFERENCE / MCP</p>
+        <h1>Recurse: Recursive Language Model CLI and MCP Server</h1>
+        <p class="writeup-lead">
+          A local Python CLI and stdio MCP server built on a vendored fork of the Recursive Language
+          Model library. Instead of pasting a codebase into a model prompt, Recurse loads files into a
+          Python REPL and lets an LLM write code to search, slice, and read them across sessions.
+        </p>
+
+        <div class="writeup-specs">
+          <div>
+            <span>INTERFACE</span>
+            <strong>CLI + FastMCP (stdio)</strong>
+          </div>
+          <div>
+            <span>RUNTIME</span>
+            <strong>Local or Docker Python REPL</strong>
+          </div>
+          <div>
+            <span>PROVIDERS</span>
+            <strong>Ollama, OpenAI, Anthropic, Groq</strong>
+          </div>
+          <div>
+            <span>SOURCE</span>
+            <strong><a href="https://github.com/pranav-B21/recurse" target="_blank" rel="noreferrer">pranav-B21/recurse &nearr;</a></strong>
+          </div>
+        </div>
+
+        <figure class="writeup-banner">
+          <div class="writeup-media writeup-media--natural" data-media-key="recurse" data-path-prefix="../">
+            <div class="writeup-media-slot">
+              <strong>Recurse CLI Screenshot</strong>
+            </div>
+          </div>
+          <figcaption>Local Ollama run (qwen3.5:35b-a3b) querying Recurse's own source tree with no external API calls.</figcaption>
+        </figure>
+      </header>
+
+      <div class="writeup-grid">
+        <nav class="writeup-toc" aria-label="Contents">
+          <span>Contents</span>
+          <a href="#problem">01 / Problem</a>
+          <a href="#architecture">02 / Architecture</a>
+          <a href="#mods">03 / Fork Modifications</a>
+          <a href="#economics">04 / Token Economics</a>
+        </nav>
+
+        <div class="writeup-body">
+          <section class="writeup-section" id="problem">
+            <h2>01 / Context Limits and Metered Agents</h2>
+            <p>
+              Coding agents burn through context windows and API budgets when they pull large
+              repositories straight into a prompt. Even when files technically fit, stuffing tens of
+              thousands of tokens into every turn degrades recall and drives up metered input costs.
+            </p>
+            <div class="writeup-callout">
+              <span>CORE INSIGHT</span>
+              <p>
+                In a Recursive Language Model, the repository never enters the root prompt. Recurse
+                loads the ingested corpus into a Python REPL as a string variable, gives the model only
+                the question and metadata, and lets it run regex searches, slice files, and delegate
+                sub-reads until it submits an answer.
+              </p>
+            </div>
+          </section>
+
+          <section class="writeup-section" id="architecture">
+            <h2>02 / Engine, Thread Store, and MCP Wiring</h2>
+            <p>
+              Recurse ships both a terminal CLI and a FastMCP stdio server backed by a single
+              synchronous RecurseEngine. Pointing Claude Code at the server exposes three tools
+              (<code>recurse_query</code>, <code>recurse_ingest</code>, and <code>recurse_threads</code>)
+              so a paid coding agent can offload repository reads to a local Ollama model or a cheaper
+              API tier.
+            </p>
+            <dl class="writeup-dl">
+              <div>
+                <dt>Thread Persistence</dt>
+                <dd>Directories are walked with configurable exclusions, size caps, and UTF-8 filtering, then written to <code>~/.recurse/threads/&lt;id&gt;/</code> as a concatenated <code>context.txt</code> with <code>=== FILE: path ===</code> headers, a SHA-256 <code>manifest.json</code>, and timestamped turn logs. Appended Q&amp;A turns carry forward across sessions.</dd>
+              </div>
+              <div>
+                <dt>Provider Presets</dt>
+                <dd>Groq, OpenAI, Anthropic, and local Ollama (<code>localhost:11434/v1</code>) are configured through <code>~/.recurse/config.yaml</code> with API keys read strictly from environment variables. A pre-call token guardrail rejects oversized contexts before spending a request on rate-limited tiers like Groq's 12K TPM cap.</dd>
+              </div>
+              <div>
+                <dt>Execution Sandbox</dt>
+                <dd>LM-generated Python runs in-process under local mode for personal repositories or inside a Docker container for untrusted inputs. A 36-test offline pytest suite verifies config resolution, ingestion round-trips, MCP tool wiring, and truncation behavior without network calls.</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="writeup-section" id="mods">
+            <h2>03 / Fixing Real Failures in the Vendored RLM Fork</h2>
+            <p>
+              Running the upstream <code>rlm</code> library against smaller open models exposed two
+              failure modes during live runs. Recurse vendors the fork under <code>vendor/rlm</code>
+              and patches both directly.
+            </p>
+            <p>
+              First, upstream hardcoded a 20,000-character REPL output limit. When a root model printed
+              a 40K-character chunk, the returned stdout inflated conversation history and triggered
+              HTTP 413 rate-limit failures on Groq's 12K tokens-per-minute tier. Mod #1 makes truncation
+              configurable per provider via <code>RLM_MAX_OUTPUT_CHARS</code> (4,000 chars on Groq,
+              8,000 on Ollama, 20,000 on OpenAI and Anthropic) and tells the model to slice instead of
+              dumping raw buffers.
+            </p>
+            <p>
+              Second, open models like Llama 3.3 70B and Qwen 3.5 tended to wander or repeatedly print
+              the same fragments. Mod #2 appends a directive addendum through
+              <code>custom_system_prompt</code> instructing the model to index
+              <code>=== FILE: path ===</code> markers with regex, search literal query terms before
+              chunking, keep prints under 2,000 characters, and finalize via
+              <code>answer["ready"] = True</code> as soon as it has enough evidence.
+            </p>
+          </section>
+
+          <section class="writeup-section" id="economics">
+            <h2>04 / Measured Run and Honest Token Economics</h2>
+            <div class="writeup-metrics">
+              <div>
+                <strong>~90%</strong>
+                <span>Fewer billed Claude tokens on MCP offload (~700 vs ~7,800 on a 7.2K-token repo)</span>
+              </div>
+              <div>
+                <strong>6,408</strong>
+                <span>Mean input tokens per root call on local qwen3.5:35b-a3b (below full repo size)</span>
+              </div>
+              <div>
+                <strong>$0</strong>
+                <span>Offline API cost across 16 local REPL iterations on an Apple M4 Pro (263.8s)</span>
+              </div>
+            </div>
+            <p>
+              In a logged self-query over Recurse's own 6-file package (~7,214 tokens),
+              <code>qwen3.5:35b-a3b</code> via Ollama synthesized <code>engine.py</code>,
+              <code>config.py</code>, <code>cli.py</code>, and <code>server.py</code> correctly
+              without seeing the code in a single prompt. That run also exposed real overhead. Seven of
+              the 16 iterations were wasted on regex collisions, exceptions, or empty responses, and
+              total local compute reached 107,865 tokens, roughly 13.7&times; a naive single-shot call.
+            </p>
+            <p>
+              Those two budgets point in opposite directions. Total tokens rise because each loop
+              iteration replays history, so RLM is pure overhead when a small repo already fits cheaply
+              in one prompt. The savings appear when a metered agent like Claude Code offloads the read
+              to free local compute and pays only for the tool call and final summary, or when a
+              repository grows past a model's context window (the underlying RLM approach scales past
+              10M tokens while keeping each root call bounded).
+            </p>
+          </section>
+        </div>
+      </div>
+
+      <footer class="writeup-foot">
+        <a href="../index.html">&larr; Back to homepage</a>
+        <a href="https://github.com/pranav-B21/recurse" target="_blank" rel="noreferrer">GitHub &nearr;</a>
+        <span>Pranav Belligundu · Recurse</span>
+      </footer>
+    </div>
+  </article>
+
+  <script src="../assets/js/site-config.js"></script>
+  <script src="../assets/js/analytics.js"></script>
+  <script src="../assets/js/theme.js"></script>
+  <script src="../assets/js/grid-physics.js"></script>
+  <script src="../assets/js/gallery-modal.js"></script>
+</body>
+</html>

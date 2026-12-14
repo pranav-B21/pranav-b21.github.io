@@ -1522,6 +1522,10 @@ body {
   margin-top: 14px;
 }
 
+.writeup-banner--compact {
+  max-width: 640px;
+}
+
 .writeup-media {
   width: 100%;
   aspect-ratio: 16 / 9;
