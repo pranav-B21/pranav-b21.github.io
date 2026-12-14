@@ -32,13 +32,13 @@
       if (window.PB_STAGE?.pulse) {
         const cx = origin ? origin.x : window.innerWidth * 0.5;
         const cy = origin ? origin.y : window.innerHeight * 0.4;
-        window.setTimeout(() => window.PB_STAGE.pulse(cx, cy, 180, -9.5), 140);
+        window.setTimeout(() => window.PB_STAGE.pulse(cx, cy, 130, -5.5), 140);
         window.setTimeout(
-          () => window.PB_STAGE.pulse(window.innerWidth * 0.3, window.innerHeight * 0.5, 130, -6.5),
+          () => window.PB_STAGE.pulse(window.innerWidth * 0.3, window.innerHeight * 0.5, 100, -3.8),
           320
         );
         window.setTimeout(
-          () => window.PB_STAGE.pulse(window.innerWidth * 0.7, window.innerHeight * 0.5, 130, -6.5),
+          () => window.PB_STAGE.pulse(window.innerWidth * 0.7, window.innerHeight * 0.5, 100, -3.8),
           460
         );
       }
@@ -123,9 +123,9 @@
         eggBtn.dataset.stage = "1";
         eggBtn.title = "crack...";
         triggerAnim("is-tap-1");
-        spawnFlecks(origin.x, origin.y, 3, 18);
+        spawnFlecks(origin.x, origin.y, 3, 15);
         if (window.PB_STAGE?.pulse) {
-          window.PB_STAGE.pulse(origin.x, origin.y, 64, -3.6);
+          window.PB_STAGE.pulse(origin.x, origin.y, 56, -2.2);
         }
         return;
       }
@@ -134,9 +134,9 @@
         eggBtn.dataset.stage = "2";
         eggBtn.title = "one more...";
         triggerAnim("is-tap-2");
-        spawnFlecks(origin.x, origin.y, 5, 24);
+        spawnFlecks(origin.x, origin.y, 4, 20);
         if (window.PB_STAGE?.pulse) {
-          window.PB_STAGE.pulse(origin.x, origin.y, 90, -6.0);
+          window.PB_STAGE.pulse(origin.x, origin.y, 76, -3.6);
         }
         return;
       }
@@ -145,7 +145,7 @@
       hatching = true;
       eggBtn.dataset.stage = "3";
       eggBtn.title = "";
-      spawnFlecks(origin.x, origin.y, 12, 42);
+      spawnFlecks(origin.x, origin.y, 9, 30);
 
       const result = window.PB_STAGE?.triggerEasterEgg
         ? window.PB_STAGE.triggerEasterEgg(null, origin)

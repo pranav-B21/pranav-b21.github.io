@@ -156,17 +156,18 @@
         const d2 = dx * dx + dy * dy;
         if (d2 > radius * radius) continue;
         const w = Math.exp(-d2 / (2 * sigmaSq));
-        velocity[r * cols + c] += impulse * w;
+        const idx = r * cols + c;
+        velocity[idx] = Math.max(-12, Math.min(12, velocity[idx] + impulse * w));
       }
     }
   }
 
   function stepPhysics(dt) {
     if (!cols || !rows) return;
-    const step = Math.min(dt, 0.032) * 60;
+    const totalStep = Math.min(dt, 0.032) * 60;
 
     const targetStrength = pointer.active ? 1 : 0;
-    pointer.strength += (targetStrength - pointer.strength) * Math.min(1, 0.16 * step);
+    pointer.strength += (targetStrength - pointer.strength) * Math.min(1, 0.16 * totalStep);
     if (pointer.active) {
       if (pointer.smoothX < -5000) {
         pointer.smoothX = pointer.x;
@@ -176,8 +177,8 @@
         pointer.vx = 0;
         pointer.vy = 0;
       } else {
-        pointer.smoothX += (pointer.x - pointer.smoothX) * Math.min(1, 0.34 * step);
-        pointer.smoothY += (pointer.y - pointer.smoothY) * Math.min(1, 0.34 * step);
+        pointer.smoothX += (pointer.x - pointer.smoothX) * Math.min(1, 0.34 * totalStep);
+        pointer.smoothY += (pointer.y - pointer.smoothY) * Math.min(1, 0.34 * totalStep);
       }
 
       const vx = pointer.smoothX - pointer.prevX;
@@ -187,8 +188,8 @@
 
       const speed = Math.hypot(vx, vy);
       if (speed > 1.4) {
-        const clamped = Math.min(speed, 20);
-        injectPulse(pointer.smoothX, pointer.smoothY, 48, -clamped * 0.085);
+        const clamped = Math.min(speed, 18);
+        injectPulse(pointer.smoothX, pointer.smoothY, 48, -clamped * 0.075);
       }
       pointer.prevX = pointer.smoothX;
       pointer.prevY = pointer.smoothY;
@@ -197,51 +198,56 @@
       pointer.vy *= 0.85;
     }
 
-    const waveK = 0.16;
+    // Sub-step so the 2D discrete wave equation stays strictly CFL-stable at any FPS / frame drop
+    const subSteps = Math.max(1, Math.ceil(totalStep / 0.75));
+    const subStep = totalStep / subSteps;
+    const waveK = 0.13;
     const springK = 0.056;
-    const damping = Math.pow(0.895, step);
+    const damping = Math.pow(0.885, subStep);
     const hasWell = pointer.strength > 0.005 && pointer.smoothX > -4000;
     const rLimitSq = WELL_RADIUS * WELL_RADIUS;
 
-    for (let r = 1; r < rows - 1; r++) {
-      const rowOff = r * cols;
-      const gy = offsetYGrid + r * CELL;
-      const dy = gy - pointer.smoothY;
-      const dy2 = dy * dy;
+    for (let s = 0; s < subSteps; s++) {
+      for (let r = 1; r < rows - 1; r++) {
+        const rowOff = r * cols;
+        const gy = offsetYGrid + r * CELL;
+        const dy = gy - pointer.smoothY;
+        const dy2 = dy * dy;
 
-      for (let c = 1; c < cols - 1; c++) {
-        const idx = rowOff + c;
-        const h = height[idx];
-        const lap =
-          height[idx - 1] +
-          height[idx + 1] +
-          height[idx - cols] +
-          height[idx + cols] -
-          4 * h;
+        for (let c = 1; c < cols - 1; c++) {
+          const idx = rowOff + c;
+          const h = height[idx];
+          const lap =
+            height[idx - 1] +
+            height[idx + 1] +
+            height[idx - cols] +
+            height[idx + cols] -
+            4 * h;
 
-        let target = 0;
-        let pull = springK;
-        if (hasWell && dy2 < rLimitSq) {
-          const gx = offsetXGrid + c * CELL;
-          const dx = gx - pointer.smoothX;
-          const d2 = dx * dx + dy2;
-          if (d2 < rLimitSq) {
-            const g = Math.exp(-d2 / (2 * WELL_SIGMA_SQ));
-            target = -WELL_DEPTH * pointer.strength * g;
-            pull = springK + 0.11 * g * pointer.strength;
+          let target = 0;
+          let pull = springK;
+          if (hasWell && dy2 < rLimitSq) {
+            const gx = offsetXGrid + c * CELL;
+            const dx = gx - pointer.smoothX;
+            const d2 = dx * dx + dy2;
+            if (d2 < rLimitSq) {
+              const g = Math.exp(-d2 / (2 * WELL_SIGMA_SQ));
+              target = -WELL_DEPTH * pointer.strength * g;
+              pull = springK + 0.11 * g * pointer.strength;
+            }
           }
+
+          const accel = lap * waveK + (target - h) * pull;
+          const v = Math.max(-12, Math.min(12, (velocity[idx] + accel * subStep) * damping));
+          velocity[idx] = v;
+          nextHeight[idx] = Math.max(-18, Math.min(14, h + v * subStep));
         }
-
-        const accel = lap * waveK + (target - h) * pull;
-        const v = (velocity[idx] + accel * step) * damping;
-        velocity[idx] = v;
-        nextHeight[idx] = Math.max(-22, Math.min(16, h + v * step));
       }
-    }
 
-    const swap = height;
-    height = nextHeight;
-    nextHeight = swap;
+      const swap = height;
+      height = nextHeight;
+      nextHeight = swap;
+    }
   }
 
   function sampleDisplacement(x, y) {
@@ -395,7 +401,7 @@
     explode: "ascii shatter",
     cursor: "cursor vortex",
   };
-  const MODE_DURATION = 14.0;
+  const MODE_DURATION = 3.0;
 
   // Preprocess all scenes (3D-shaded sculptures + curated Mozz line-art + club stadiums/crests)
   const scenePool = [];
@@ -622,12 +628,12 @@
         morph: 0,
       };
     }
-    const period = eggState.mode === "hyper" ? 2.15 : body.period;
+    const period = eggState.mode === "hyper" ? 1.55 : body.period;
     const idx = Math.floor(body.morphClock / period) % len;
     const nextIdx = (idx + 1) % len;
     body.sceneCursor = idx;
     const localT = body.morphClock % period;
-    const morphWindow = eggState.mode === "hyper" ? 0.85 : Math.min(2.4, period * 0.22);
+    const morphWindow = eggState.mode === "hyper" ? 0.65 : Math.min(2.4, period * 0.22);
     const morph = Math.max(0, Math.min(1, (localT - (period - morphWindow)) / morphWindow));
     return {
       currentIdx: body.order[idx],
@@ -911,19 +917,19 @@
         const dyO = wy - oy;
         const distO = Math.hypot(dxO, dyO) || 1;
 
-        const burstSpeed = randRange(170, 470);
-        const eggKick = randRange(95, 240);
+        const burstSpeed = randRange(95, 250);
+        const eggKick = randRange(55, 135);
 
         particles.push({
           ch: g.ch,
           x: wx,
           y: wy,
-          vx: (dxC / distC) * burstSpeed + (dxO / distO) * eggKick + randRange(-80, 80),
-          vy: (dyC / distC) * burstSpeed + (dyO / distO) * eggKick + randRange(-110, 60),
+          vx: (dxC / distC) * burstSpeed + (dxO / distO) * eggKick + randRange(-45, 45),
+          vy: (dyC / distC) * burstSpeed + (dyO / distO) * eggKick + randRange(-60, 35),
           rot: randRange(0, Math.PI * 2),
-          vRot: randRange(-9, 9),
+          vRot: randRange(-4.8, 4.8),
           size: Math.max(8, cell * (current.style === "line" ? 1.7 : 2.1)),
-          alpha: Math.min(0.95, b.alpha * current.alphaBoost * 1.3),
+          alpha: Math.min(0.88, b.alpha * current.alphaBoost * 1.15),
           bodyId: b.id,
           relX: lx,
           relY: ly,
@@ -932,9 +938,9 @@
     }
 
     // Add a handful of spark glyphs bursting from the egg
-    for (let k = 0; k < 24; k++) {
-      const ang = (k / 24) * Math.PI * 2 + randRange(-0.15, 0.15);
-      const spd = randRange(180, 460);
+    for (let k = 0; k < 14; k++) {
+      const ang = (k / 14) * Math.PI * 2 + randRange(-0.15, 0.15);
+      const spd = randRange(105, 240);
       particles.push({
         ch: "01@#*%?:"[k % 8],
         x: ox,
@@ -942,9 +948,9 @@
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd,
         rot: randRange(0, Math.PI * 2),
-        vRot: randRange(-11, 11),
-        size: randRange(9, 13),
-        alpha: 0.85,
+        vRot: randRange(-5.5, 5.5),
+        size: randRange(9, 12),
+        alpha: 0.72,
         bodyId: null,
         relX: 0,
         relY: 0,
@@ -992,35 +998,35 @@
     const ox = origin && Number.isFinite(origin.x) ? origin.x : viewW * 0.5;
     const oy = origin && Number.isFinite(origin.y) ? origin.y : viewH * 0.25;
 
-    injectPulse(ox, oy, 145, -10.5);
+    injectPulse(ox, oy, 110, -5.8);
 
     if (resolved === "chaos") {
-      // Launch the 2 existing figures into lively physics collisions & bounces
+      // Launch the 2 existing figures into gentle physics collisions & bounces
       for (const b of bodies) {
         const dx = b.x - ox;
         const dy = b.y - oy;
         const d = Math.hypot(dx, dy) || 1;
-        b.vx = (dx / d) * randRange(360, 540) + randRange(-140, 140);
-        b.vy = (dy / d) * randRange(240, 400) - randRange(200, 340);
-        b.vRot = randRange(-4.8, 4.8);
+        b.vx = (dx / d) * randRange(200, 310) + randRange(-70, 70);
+        b.vy = (dy / d) * randRange(130, 220) - randRange(110, 190);
+        b.vRot = randRange(-2.4, 2.4);
       }
     } else if (resolved === "hyper") {
-      // Fast-drifting rapid morph showcase through the 24-figure gallery (still max 2!)
+      // Smooth drifting morph showcase through the 24-figure gallery (still max 2!)
       for (const b of bodies) {
         const ang = randRange(0, Math.PI * 2);
-        const spd = randRange(135, 195);
+        const spd = randRange(82, 120);
         b.vx = Math.cos(ang) * spd;
         b.vy = Math.sin(ang) * spd;
-        b.morphClock = randRange(0, 2.15);
+        b.morphClock = randRange(0, 2.65);
       }
     } else if (resolved === "explode") {
       spawnExplodeParticles({ x: ox, y: oy });
     } else if (resolved === "cursor") {
-      // The 2 figures orbit & chase opposite sides of the cursor
+      // The 2 figures gently orbit opposite sides of the cursor
       bodies.forEach((b, idx) => {
         b.orbitAngle = idx * Math.PI + randRange(-0.2, 0.2);
         b.orbitRadius = idx === 0 ? 86 : 126;
-        b.orbitSpeed = (idx === 0 ? 1 : -1) * randRange(2.0, 2.7);
+        b.orbitSpeed = (idx === 0 ? 1 : -1) * randRange(1.25, 1.65);
       });
     }
 
@@ -1152,7 +1158,7 @@
 
     // Mode: ASCII Shatter & Reassemble
     if (eggState.mode === "explode") {
-      const reassembleStart = eggState.duration - 3.6;
+      const reassembleStart = eggState.duration - 1.15;
       const isReassembling = eggState.timer >= reassembleStart;
       const bodyMap = new Map();
       for (const b of bodies) bodyMap.set(b.id, b);
@@ -1160,7 +1166,7 @@
       const px = pointer.active ? pointer.smoothX : -9999;
       const py = pointer.active ? pointer.smoothY : -9999;
       const pullProgress = isReassembling
-        ? Math.min(1, (eggState.timer - reassembleStart) / 3.0)
+        ? Math.min(1, (eggState.timer - reassembleStart) / 0.95)
         : 0;
 
       for (let i = 0; i < eggState.particles.length; i++) {
@@ -1169,7 +1175,7 @@
           const targetBody = bodyMap.get(p.bodyId);
           const tx = targetBody.x + p.relX;
           const ty = targetBody.y + p.relY;
-          const k = 4.5 + pullProgress * 18;
+          const k = 7.5 + pullProgress * 22;
           p.vx += (tx - p.x) * k * dt;
           p.vy += (ty - p.y) * k * dt;
           const damp = Math.pow(0.84, dt * 60);
@@ -1179,19 +1185,19 @@
           p.y += p.vy * dt;
           p.rot *= Math.pow(0.86, dt * 60);
         } else {
-          const drag = Math.pow(0.986, dt * 60);
-          p.vx = (p.vx + Math.sin(elapsed * 1.4 + i * 0.37) * 28 * dt) * drag;
-          p.vy = (p.vy + Math.cos(elapsed * 1.2 + i * 0.51) * 24 * dt + 22 * dt) * drag;
+          const drag = Math.pow(0.984, dt * 60);
+          p.vx = (p.vx + Math.sin(elapsed * 1.1 + i * 0.37) * 18 * dt) * drag;
+          p.vy = (p.vy + Math.cos(elapsed * 0.95 + i * 0.51) * 16 * dt + 12 * dt) * drag;
 
           if (px > -4000) {
             const dx = p.x - px;
             const dy = p.y - py;
             const d2 = dx * dx + dy * dy;
-            if (d2 < 120 * 120 && d2 > 1) {
+            if (d2 < 110 * 110 && d2 > 1) {
               const d = Math.sqrt(d2);
-              const force = (1 - d / 120) * 680 * dt;
-              p.vx += (dx / d) * force + pointer.vx * 0.08 * dt;
-              p.vy += (dy / d) * force + pointer.vy * 0.08 * dt;
+              const force = (1 - d / 110) * 380 * dt;
+              p.vx += (dx / d) * force + pointer.vx * 0.05 * dt;
+              p.vy += (dy / d) * force + pointer.vy * 0.05 * dt;
             }
           }
 
@@ -1199,13 +1205,13 @@
           p.y += p.vy * dt;
           p.rot += p.vRot * dt;
 
-          if (p.x < 8) { p.x = 8; p.vx = Math.abs(p.vx) * 0.78; }
-          else if (p.x > viewW - 8) { p.x = viewW - 8; p.vx = -Math.abs(p.vx) * 0.78; }
-          if (p.y < 8) { p.y = 8; p.vy = Math.abs(p.vy) * 0.78; }
-          else if (p.y > viewH - 8) { p.y = viewH - 8; p.vy = -Math.abs(p.vy) * 0.78; }
+          if (p.x < 8) { p.x = 8; p.vx = Math.abs(p.vx) * 0.72; }
+          else if (p.x > viewW - 8) { p.x = viewW - 8; p.vx = -Math.abs(p.vx) * 0.72; }
+          if (p.y < 8) { p.y = 8; p.vy = Math.abs(p.vy) * 0.72; }
+          else if (p.y > viewH - 8) { p.y = viewH - 8; p.vy = -Math.abs(p.vy) * 0.72; }
 
           if (isReassembling && !p.bodyId) {
-            p.alpha = Math.max(0, p.alpha - dt * 0.9);
+            p.alpha = Math.max(0, p.alpha - dt * 1.1);
           }
         }
       }
@@ -1213,7 +1219,7 @@
       if (eggState.timer >= eggState.duration - 0.35 && !eggState.reassembled) {
         eggState.reassembled = true;
         for (const b of bodies) {
-          injectPulse(b.x, b.y, 90, -5.2);
+          injectPulse(b.x, b.y, 76, -3.0);
         }
       }
       return;
@@ -1235,21 +1241,21 @@
       const r = Math.max(42, Math.min(Math.min(viewW, viewH) * 0.32, bodyRadius(b) * 0.64));
 
       if (eggState.mode === "chaos") {
-        b.vy += 360 * dt;
+        b.vy += 210 * dt;
 
         if (pointer.active && pointer.smoothX > -4000) {
           const dx = b.x - pointer.smoothX;
           const dy = b.y - pointer.smoothY;
           const dist = Math.hypot(dx, dy);
-          const hitR = r + 40;
+          const hitR = r + 36;
           if (dist < hitR && dist > 0.1) {
             const pSpeed = Math.hypot(pointer.vx, pointer.vy);
             if (pSpeed > 80) {
-              b.vx += pointer.vx * 0.35 * Math.min(1, dt * 14);
-              b.vy += pointer.vy * 0.35 * Math.min(1, dt * 14) - 45 * dt;
-              b.vRot += pointer.vx * 0.008 * Math.min(1, dt * 12);
+              b.vx += pointer.vx * 0.22 * Math.min(1, dt * 12);
+              b.vy += pointer.vy * 0.22 * Math.min(1, dt * 12) - 25 * dt;
+              b.vRot += pointer.vx * 0.004 * Math.min(1, dt * 10);
             } else {
-              const push = (1 - dist / hitR) * 320 * dt;
+              const push = (1 - dist / hitR) * 190 * dt;
               b.vx += (dx / dist) * push;
               b.vy += (dy / dist) * push;
             }
@@ -1259,19 +1265,19 @@
         b.x += b.vx * dt;
         b.y += b.vy * dt;
         b.rot += b.vRot * dt;
-        b.vRot *= Math.pow(0.992, dt * 60);
+        b.vRot *= Math.pow(0.988, dt * 60);
 
-        const bounce = 0.88;
+        const bounce = 0.78;
         let hit = false;
         if (b.x < r) {
           b.x = r;
           b.vx = Math.abs(b.vx) * bounce;
-          b.vRot += b.vy * 0.004;
+          b.vRot += b.vy * 0.0025;
           hit = true;
         } else if (b.x > viewW - r) {
           b.x = viewW - r;
           b.vx = -Math.abs(b.vx) * bounce;
-          b.vRot -= b.vy * 0.004;
+          b.vRot -= b.vy * 0.0025;
           hit = true;
         }
         if (b.y < r) {
@@ -1281,31 +1287,31 @@
         } else if (b.y > viewH - r) {
           b.y = viewH - r;
           b.vy = -Math.abs(b.vy) * bounce;
-          if (Math.abs(b.vy) < 150) b.vy = -randRange(230, 360);
-          b.vRot += b.vx * 0.003;
+          if (Math.abs(b.vy) < 100) b.vy = -randRange(125, 195);
+          b.vRot += b.vx * 0.002;
           hit = true;
         }
         if (hit && eggState.rippleCooldown <= 0) {
-          injectPulse(b.x, b.y, 82, -3.6);
-          eggState.rippleCooldown = 0.06;
+          injectPulse(b.x, b.y, 68, -2.0);
+          eggState.rippleCooldown = 0.14;
         }
       } else if (eggState.mode === "hyper") {
-        // Lively swirling flight + rapid morphing across the 24-figure gallery
-        b.vx += Math.cos(elapsed * 0.9 + b.id * 1.7) * 85 * dt;
-        b.vy += Math.sin(elapsed * 0.8 + b.id * 2.1) * 85 * dt;
+        // Gentle swirling flight + steady morphing across the 24-figure gallery
+        b.vx += Math.cos(elapsed * 0.75 + b.id * 1.7) * 52 * dt;
+        b.vy += Math.sin(elapsed * 0.65 + b.id * 2.1) * 52 * dt;
 
         const spd = Math.hypot(b.vx, b.vy) || 1;
-        if (spd > 210) {
-          b.vx = (b.vx / spd) * 210;
-          b.vy = (b.vy / spd) * 210;
-        } else if (spd < 110) {
-          b.vx = (b.vx / spd) * 125;
-          b.vy = (b.vy / spd) * 125;
+        if (spd > 135) {
+          b.vx = (b.vx / spd) * 135;
+          b.vy = (b.vy / spd) * 135;
+        } else if (spd < 72) {
+          b.vx = (b.vx / spd) * 80;
+          b.vy = (b.vy / spd) * 80;
         }
 
         b.x += b.vx * dt;
         b.y += b.vy * dt;
-        b.rot += (Math.sin(elapsed * 1.4 + b.bobPhase) * 0.14 - b.rot) * Math.min(1, dt * 4);
+        b.rot += (Math.sin(elapsed * 1.1 + b.bobPhase) * 0.1 - b.rot) * Math.min(1, dt * 3.5);
 
         if (b.x < r) { b.x = r; b.vx = Math.abs(b.vx); }
         else if (b.x > viewW - r) { b.x = viewW - r; b.vx = -Math.abs(b.vx); }
@@ -1313,16 +1319,16 @@
         else if (b.y > viewH - r) { b.y = viewH - r; b.vy = -Math.abs(b.vy); }
 
         b.trail.push({ x: b.x, y: b.y });
-        if (b.trail.length > 10) b.trail.shift();
+        if (b.trail.length > 6) b.trail.shift();
       } else if (eggState.mode === "cursor") {
         const targetX =
           pointer.active && pointer.smoothX > -4000
             ? pointer.smoothX
-            : viewW * 0.5 + Math.cos(elapsed * 1.1) * viewW * 0.28;
+            : viewW * 0.5 + Math.cos(elapsed * 0.85) * viewW * 0.25;
         const targetY =
           pointer.active && pointer.smoothY > -4000
             ? pointer.smoothY
-            : viewH * 0.5 + Math.sin(elapsed * 1.55) * viewH * 0.26;
+            : viewH * 0.5 + Math.sin(elapsed * 1.15) * viewH * 0.22;
 
         b.orbitAngle += b.orbitSpeed * dt;
         const goalX = targetX + Math.cos(b.orbitAngle) * b.orbitRadius;
@@ -1332,38 +1338,38 @@
           const dx = b.x - targetX;
           const dy = b.y - targetY;
           const dist = Math.hypot(dx, dy) || 1;
-          b.vx += (dx / dist) * 1650 * dt;
-          b.vy += (dy / dist) * 1650 * dt;
+          b.vx += (dx / dist) * 950 * dt;
+          b.vy += (dy / dist) * 950 * dt;
         } else {
           const dx = goalX - b.x;
           const dy = goalY - b.y;
-          b.vx += dx * 9.5 * dt;
-          b.vy += dy * 9.5 * dt;
+          b.vx += dx * 6.0 * dt;
+          b.vy += dy * 6.0 * dt;
         }
 
-        const damp = Math.pow(0.91, dt * 60);
+        const damp = Math.pow(0.9, dt * 60);
         b.vx *= damp;
         b.vy *= damp;
         b.x += b.vx * dt;
         b.y += b.vy * dt;
 
-        const targetRot = Math.max(-0.55, Math.min(0.55, b.vx * 0.0012));
-        b.rot += (targetRot - b.rot) * Math.min(1, dt * 8);
+        const targetRot = Math.max(-0.35, Math.min(0.35, b.vx * 0.0009));
+        b.rot += (targetRot - b.rot) * Math.min(1, dt * 6);
 
-        if (b.x < r * 0.6) { b.x = r * 0.6; b.vx = Math.abs(b.vx) * 0.8; }
-        else if (b.x > viewW - r * 0.6) { b.x = viewW - r * 0.6; b.vx = -Math.abs(b.vx) * 0.8; }
-        if (b.y < r * 0.6) { b.y = r * 0.6; b.vy = Math.abs(b.vy) * 0.8; }
-        else if (b.y > viewH - r * 0.6) { b.y = viewH - r * 0.6; b.vy = -Math.abs(b.vy) * 0.8; }
+        if (b.x < r * 0.6) { b.x = r * 0.6; b.vx = Math.abs(b.vx) * 0.75; }
+        else if (b.x > viewW - r * 0.6) { b.x = viewW - r * 0.6; b.vx = -Math.abs(b.vx) * 0.75; }
+        if (b.y < r * 0.6) { b.y = r * 0.6; b.vy = Math.abs(b.vy) * 0.75; }
+        else if (b.y > viewH - r * 0.6) { b.y = viewH - r * 0.6; b.vy = -Math.abs(b.vy) * 0.75; }
 
         if (eggState.rippleCooldown <= 0) {
           const speed = Math.hypot(b.vx, b.vy);
-          if (speed > 75) {
-            injectPulse(b.x, b.y, 62, -Math.min(2.8, speed * 0.006));
+          if (speed > 80) {
+            injectPulse(b.x, b.y, 54, -Math.min(1.6, speed * 0.004));
           }
         }
 
         b.trail.push({ x: b.x, y: b.y });
-        if (b.trail.length > 10) b.trail.shift();
+        if (b.trail.length > 6) b.trail.shift();
       } else {
         // Default calm free-floating anywhere across the site
         const spd = Math.hypot(b.vx, b.vy) || 1;
@@ -1399,7 +1405,7 @@
     }
 
     if (eggState.mode === "cursor" && eggState.rippleCooldown <= 0) {
-      eggState.rippleCooldown = 0.07;
+      eggState.rippleCooldown = 0.14;
     }
 
     // Pairwise collision / separation between the 2 figures
@@ -1428,24 +1434,24 @@
           const rvy = b.vy - a.vy;
           const velAlongNormal = rvx * nx + rvy * ny;
           if (velAlongNormal < 0) {
-            const e = 0.94;
+            const e = 0.82;
             const jImp = -(1 + e) * velAlongNormal * 0.5;
             a.vx -= jImp * nx;
             a.vy -= jImp * ny;
             b.vx += jImp * nx;
             b.vy += jImp * ny;
 
-            const tangentSpin = (rvx * -ny + rvy * nx) * 0.007;
+            const tangentSpin = (rvx * -ny + rvy * nx) * 0.004;
             a.vRot += tangentSpin;
             b.vRot -= tangentSpin;
 
             if (eggState.rippleCooldown <= 0) {
-              injectPulse((a.x + b.x) * 0.5, (a.y + b.y) * 0.5, 94, -4.5);
-              eggState.rippleCooldown = 0.06;
+              injectPulse((a.x + b.x) * 0.5, (a.y + b.y) * 0.5, 76, -2.5);
+              eggState.rippleCooldown = 0.14;
             }
           }
         } else {
-          const strength = eggState.mode === "hyper" ? 95 : 28;
+          const strength = eggState.mode === "hyper" ? 60 : 28;
           const push = (overlap / minDist) * strength * dt;
           a.vx -= nx * push;
           a.vy -= ny * push;
@@ -1774,31 +1780,31 @@
       pointer.x = e.clientX;
       pointer.y = e.clientY;
       if (!paused) {
-        injectPulse(e.clientX, e.clientY, 74, -5.0);
+        injectPulse(e.clientX, e.clientY, 68, -3.8);
 
         if (eggState.mode === "chaos") {
           for (const b of bodies) {
             const dx = b.x - e.clientX;
             const dy = b.y - e.clientY;
             const dist = Math.hypot(dx, dy) || 1;
-            if (dist < 340) {
-              const force = (1 - dist / 340) * 540;
+            if (dist < 300) {
+              const force = (1 - dist / 300) * 260;
               b.vx += (dx / dist) * force;
-              b.vy += (dy / dist) * force - 240;
-              b.vRot += randRange(-4.5, 4.5);
+              b.vy += (dy / dist) * force - 110;
+              b.vRot += randRange(-2.0, 2.0);
             }
           }
         } else if (eggState.mode === "cursor") {
-          eggState.repelTimer = 0.34;
-          injectPulse(e.clientX, e.clientY, 130, -9.0);
+          eggState.repelTimer = 0.28;
+          injectPulse(e.clientX, e.clientY, 95, -4.5);
         } else if (eggState.mode === "explode") {
           for (let i = 0; i < eggState.particles.length; i++) {
             const p = eggState.particles[i];
             const dx = p.x - e.clientX;
             const dy = p.y - e.clientY;
             const d = Math.hypot(dx, dy) || 1;
-            if (d < 220) {
-              const kick = (1 - d / 220) * 420;
+            if (d < 200) {
+              const kick = (1 - d / 200) * 210;
               p.vx += (dx / d) * kick;
               p.vy += (dy / d) * kick;
             }
