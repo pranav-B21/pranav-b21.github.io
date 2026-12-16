@@ -5,7 +5,8 @@
   const cfg = window.SITE_CONFIG?.visitorMap || {};
   const endpoint = (cfg.endpointUrl || "").trim();
   const CACHE_KEY = "pb-visitor-map";
-  const SESSION_KEY = "pb-visit-logged";
+  const LOGGED_KEY = "pb-unique-visit-logged-v1";
+  const IGNORE_KEY = "pb-visitor-ignore";
 
   // Geographic viewport (crops Antarctica so populated continents fill the canvas cleanly)
   const LON_MIN = -175;
@@ -214,13 +215,14 @@
 
   function updateSummary(meta) {
     if (isLive && meta) {
-      const visits = meta.totalVisits || locations.reduce((sum, l) => sum + (l.count || 1), 0);
+      const visitors =
+        meta.uniqueVisitors || meta.totalVisits || locations.reduce((sum, l) => sum + (l.count || 1), 0);
       const cities = meta.cities || locations.length;
       const countries = meta.countries || new Set(locations.map((l) => l.country).filter(Boolean)).size;
-      const visitWord = visits === 1 ? "visit" : "visits";
+      const visitorWord = visitors === 1 ? "visitor" : "visitors";
       const cityWord = cities === 1 ? "city" : "cities";
       const countryWord = countries === 1 ? "country" : "countries";
-      statsEl.textContent = `${visits} ${visitWord} · ${cities} ${cityWord} · ${countries} ${countryWord}`;
+      statsEl.textContent = `${visitors} ${visitorWord} · ${cities} ${cityWord} · ${countries} ${countryWord}`;
     } else {
       statsEl.textContent = "Austin, TX · live map ready";
     }
@@ -259,8 +261,10 @@
 
     try {
       let alreadyLogged = false;
+      let ignored = false;
       try {
-        alreadyLogged = sessionStorage.getItem(SESSION_KEY) === "1";
+        alreadyLogged = localStorage.getItem(LOGGED_KEY) === "1";
+        ignored = localStorage.getItem(IGNORE_KEY) === "1";
       } catch {}
 
       const host = window.location.hostname;
@@ -270,14 +274,14 @@
         host === "127.0.0.1" ||
         host === "::1";
 
-      const method = !alreadyLogged && !isLocalHost ? "POST" : "GET";
+      const method = !alreadyLogged && !ignored && !isLocalHost ? "POST" : "GET";
       const res = await fetch(endpoint, { method, cache: "no-store" });
       if (!res.ok) throw new Error("visitor endpoint unavailable");
       const data = await res.json();
 
       if (method === "POST") {
         try {
-          sessionStorage.setItem(SESSION_KEY, "1");
+          localStorage.setItem(LOGGED_KEY, "1");
         } catch {}
       }
 
@@ -409,7 +413,7 @@
     let suffix = "";
     if (isLive) {
       const n = loc.count || 1;
-      suffix = ` · ${n} ${n === 1 ? "visit" : "visits"}`;
+      suffix = ` · ${n} ${n === 1 ? "visitor" : "visitors"}`;
     } else if (loc.home) {
       suffix = " · home base";
     } else if (loc.local) {
