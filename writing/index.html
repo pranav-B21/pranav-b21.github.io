@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Writing · Pranav Belligundu</title>
+  <meta name="description" content="Essays, technical notes, and research papers by Pranav Belligundu." />
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("pb-theme");
+        if (t !== "light" && t !== "dark" && t !== "liverpool" && t !== "barca") {
+          t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/main.css" />
+</head>
+<body>
+  <canvas id="ambient-stage" class="ambient-stage" data-sculptures="false" aria-hidden="true"></canvas>
+
+  <div class="corner-controls">
+    <button id="theme-toggle" class="corner-btn" type="button" aria-pressed="false">dark mode</button>
+    <span class="corner-dot" aria-hidden="true">·</span>
+    <button class="corner-btn corner-btn--club corner-btn--lfc" type="button" data-theme-pick="liverpool" aria-pressed="false" title="Liverpool FC theme (YNWA)">lfc</button>
+    <span class="corner-dot" aria-hidden="true">·</span>
+    <button class="corner-btn corner-btn--club corner-btn--fcb" type="button" data-theme-pick="barca" aria-pressed="false" title="FC Barcelona theme (Blaugrana)">fcb</button>
+    <span class="corner-sep" aria-hidden="true">/</span>
+    <button id="motion-toggle" class="corner-btn" type="button" aria-pressed="false">pause motion</button>
+  </div>
+
+  <main class="writeup">
+    <div class="writeup-wrap writing-index-wrap">
+      <a class="writeup-back" href="../index.html">&larr; back to pranav belligundu</a>
+
+      <header class="writeup-head">
+        <p class="writeup-kicker">WRITING · ESSAYS, NOTES &amp; PAPERS</p>
+        <h1>Writing</h1>
+        <p class="writeup-lead">
+          Technical notes, derivations, and research writing on generative modeling, reinforcement learning,
+          and machine learning systems.
+        </p>
+      </header>
+
+      <div class="writing-groups">
+        <section class="writing-group" aria-labelledby="essays-heading">
+          <h2 id="essays-heading" class="writing-group-title">Essays &amp; Notes</h2>
+          <ul class="writing-entries">
+            <li class="writing-entry">
+              <div class="writing-entry-head">
+                <span class="writing-entry-title">
+                  <a href="diffusion-policies.html">From noise to motion</a>
+                </span>
+                <span class="writing-entry-date">2026</span>
+              </div>
+              <p class="writing-entry-desc">
+                What does a diffusion policy learn before you show it your task?
+              </p>
+              <p class="writing-entry-meta">Diffusion Policies · Flow Matching · ABC-DiT · Robotics</p>
+            </li>
+          </ul>
+        </section>
+
+        <section class="writing-group" aria-labelledby="papers-heading">
+          <h2 id="papers-heading" class="writing-group-title">Papers</h2>
+          <ul class="writing-entries">
+            <li class="writing-entry">
+              <div class="writing-entry-head">
+                <span class="writing-entry-title">
+                  <a href="https://arxiv.org/abs/2605.07129" target="_blank" rel="noreferrer">RRCM: Ranking-Driven Retrieval over Collaborative and Meta Memories for LLM Recommendation &nearr;</a>
+                </span>
+                <span class="writing-entry-date">2026</span>
+              </div>
+              <p class="writing-entry-meta">arXiv:2605.07129 · Reinforcement Learning, LLM Recommendation, GRPO</p>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <footer class="writeup-foot">
+        <a href="../index.html">&larr; Back to homepage</a>
+        <span>Pranav Belligundu · Writing</span>
+      </footer>
+    </div>
+  </main>
+
+  <script src="../assets/js/site-config.js"></script>
+  <script src="../assets/js/analytics.js"></script>
+  <script src="../assets/js/theme.js"></script>
+  <script src="../assets/js/grid-physics.js"></script>
+</body>
+</html>

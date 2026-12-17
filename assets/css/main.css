@@ -1142,6 +1142,48 @@ body {
   margin-bottom: 10px;
 }
 
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.section-head h2 {
+  margin-bottom: 0;
+}
+
+.reading-col .section-block a.section-more {
+  font-size: 11px;
+  color: var(--ink-subtle);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.reading-col .section-block a.section-more:is(:hover, :focus-visible) {
+  color: var(--link-hover);
+  text-decoration: underline;
+  text-decoration-color: var(--underline-hover);
+  text-underline-offset: 4px;
+}
+
+.writing-status {
+  display: inline-block;
+  margin-left: 7px;
+  padding: 0 5px;
+  border: 1px solid var(--frame-border);
+  border-radius: 3px;
+  background: var(--surface-tint);
+  color: var(--ink-subtle);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  vertical-align: 1px;
+}
+
 .section-block ul {
   list-style: disc;
   padding-left: 19px;
@@ -2010,4 +2052,488 @@ body {
   .writeup-wrap { width: calc(100% - 36px); }
   .writeup-dl > div { grid-template-columns: 1fr; gap: 4px; }
   .writeup-metrics { grid-template-columns: 1fr; gap: 16px; }
+}
+
+/* ============================================================================
+   Writing Index & Technical Essay Extensions (writing/)
+   ============================================================================ */
+
+.writeup-nav-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 24px;
+  font: 11px/1.8 var(--font-mono);
+  color: var(--writeup-kicker);
+}
+
+.writeup-nav-row .writeup-back {
+  margin-top: 0;
+}
+
+.writeup-nav-sep {
+  color: var(--control-sep);
+  user-select: none;
+}
+
+.writing-index-wrap {
+  width: min(100% - 64px, 760px);
+}
+
+.writing-groups {
+  margin-top: 32px;
+  padding-bottom: 36px;
+}
+
+.writing-group + .writing-group {
+  margin-top: 38px;
+}
+
+.writing-group-title {
+  font: 11px/1.6 var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--writeup-kicker);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--writeup-rule);
+}
+
+.writing-entries {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.writing-entry {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--writeup-rule);
+}
+
+.writing-entry-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.writing-entry-title {
+  font-size: 16px;
+  font-weight: 560;
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+  color: var(--writeup-title);
+}
+
+.writing-entry-date {
+  flex-shrink: 0;
+  font: 11px/1.6 var(--font-mono);
+  color: var(--ink-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.writing-entry-desc {
+  margin-top: 6px;
+  color: var(--writeup-para);
+  font-size: 14px;
+  line-height: 1.75;
+  max-width: 640px;
+}
+
+.writing-entry-meta {
+  margin-top: 8px;
+  font: 11px/1.6 var(--font-mono);
+  color: var(--ink-tags);
+}
+
+/* Essay body typography & math/code components */
+.writeup-section h3 {
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 560;
+  letter-spacing: -0.015em;
+  color: var(--writeup-section);
+  margin: 24px 0 10px;
+}
+
+.essay-list {
+  margin: 12px 0 18px;
+  padding-left: 20px;
+  color: var(--writeup-para);
+}
+
+.essay-list li {
+  margin-top: 7px;
+  line-height: 1.8;
+}
+
+.essay-list li::marker {
+  color: var(--ink-marker);
+  font-size: 11px;
+}
+
+.essay-eq {
+  margin: 22px 0;
+  padding: 16px 20px;
+  border: 1px solid var(--writeup-rule);
+  border-radius: 4px;
+  background: var(--surface-grid-bg);
+  color: var(--writeup-title);
+  overflow-x: auto;
+  text-align: center;
+}
+
+.essay-eq .katex-display {
+  margin: 0;
+}
+
+.essay-eq-label {
+  display: block;
+  margin-top: 10px;
+  font: 10px/1.6 var(--font-mono);
+  color: var(--ink-subtle);
+  text-align: right;
+}
+
+.essay-pre {
+  margin: 20px 0;
+  padding: 16px 18px;
+  border: 1px solid var(--frame-border);
+  border-radius: 4px;
+  background: var(--surface-grid-bg);
+  overflow-x: auto;
+  font: 12px/1.7 var(--font-mono);
+  color: var(--writeup-ink);
+}
+
+.essay-pre code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+}
+
+.essay-draft-banner {
+  margin-top: 20px;
+  padding: 12px 16px;
+  border: 1px dashed var(--frame-dashed);
+  border-radius: 4px;
+  background: var(--surface-grid-bg);
+  font: 11px/1.75 var(--font-mono);
+  color: var(--writeup-deck);
+}
+
+.essay-draft-banner strong {
+  color: var(--writeup-accent);
+  font-weight: 500;
+}
+
+.essay-placeholder {
+  margin: 16px 0;
+  padding: 14px 16px;
+  border: 1px dashed var(--frame-dashed);
+  border-radius: 4px;
+  background: var(--surface-tint);
+  color: var(--ink-muted);
+  font: 12px/1.75 var(--font-mono);
+}
+
+.essay-placeholder-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--writeup-kicker);
+}
+
+.essay-refs {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 0;
+  border-top: 1px solid var(--writeup-rule);
+}
+
+.essay-refs li {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--writeup-rule);
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--writeup-para);
+}
+
+.essay-refs-num {
+  font: 11px/1.8 var(--font-mono);
+  color: var(--writeup-kicker);
+}
+
+@media (max-width: 600px) {
+  .writing-index-wrap { width: calc(100% - 36px); }
+  .writing-entry-head {
+    flex-direction: column;
+    gap: 3px;
+  }
+}
+
+/* ============================================================================
+   Interactive Essay Plots, Videos & Data Tables
+   ============================================================================ */
+
+:root {
+  --plot-ink: #182e33;
+  --plot-teal: #00695f;
+  --plot-rust: #af451c;
+  --plot-slate: #565a76;
+  --plot-grid: #d2dcd7;
+  --plot-hollow: #ffffff;
+}
+
+[data-theme="dark"] {
+  --plot-ink: #dce4ee;
+  --plot-teal: #3fc4b4;
+  --plot-rust: #f08458;
+  --plot-slate: #9aa7c0;
+  --plot-grid: #293342;
+  --plot-hollow: #12171f;
+}
+
+[data-theme="liverpool"] {
+  --plot-ink: #f5e5e4;
+  --plot-teal: #f0c44d;
+  --plot-rust: #f05d72;
+  --plot-slate: #c2989b;
+  --plot-grid: #3b1c23;
+  --plot-hollow: #180b0e;
+}
+
+[data-theme="barca"] {
+  --plot-ink: #e8effc;
+  --plot-teal: #58a6ff;
+  --plot-rust: #f2648f;
+  --plot-slate: #9ab0d9;
+  --plot-grid: #24365e;
+  --plot-hollow: #0e162e;
+}
+
+.essay-video {
+  margin: 26px 0;
+}
+
+.essay-video video {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--frame-border);
+  border-radius: 4px;
+  background: #0c1016;
+}
+
+.essay-video figcaption {
+  margin-top: 9px;
+  font: 11px/1.7 var(--font-mono);
+  color: var(--ink-subtle);
+}
+
+.plot {
+  margin: 28px 0;
+  padding: 18px 20px 16px;
+  border: 1px solid var(--frame-border);
+  border-radius: 4px;
+  background: var(--surface-grid-bg);
+}
+
+.plot > strong {
+  display: block;
+  margin-bottom: 12px;
+  font: 12px/1.5 var(--font-mono);
+  font-weight: 500;
+  color: var(--writeup-section);
+  letter-spacing: 0.01em;
+}
+
+.plot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.plot svg text:not([fill]) {
+  fill: var(--plot-ink);
+}
+
+[data-theme="dark"] .plot svg [fill="#182e33"],
+[data-theme="liverpool"] .plot svg [fill="#182e33"],
+[data-theme="barca"] .plot svg [fill="#182e33"] { fill: var(--plot-ink); }
+
+[data-theme="dark"] .plot svg [stroke="#182e33"],
+[data-theme="liverpool"] .plot svg [stroke="#182e33"],
+[data-theme="barca"] .plot svg [stroke="#182e33"] { stroke: var(--plot-ink); }
+
+[data-theme="dark"] .plot svg [fill="#00695f"],
+[data-theme="liverpool"] .plot svg [fill="#00695f"],
+[data-theme="barca"] .plot svg [fill="#00695f"] { fill: var(--plot-teal); }
+
+[data-theme="dark"] .plot svg [stroke="#00695f"],
+[data-theme="liverpool"] .plot svg [stroke="#00695f"],
+[data-theme="barca"] .plot svg [stroke="#00695f"] { stroke: var(--plot-teal); }
+
+[data-theme="dark"] .plot svg [fill="#af451c"],
+[data-theme="liverpool"] .plot svg [fill="#af451c"],
+[data-theme="barca"] .plot svg [fill="#af451c"] { fill: var(--plot-rust); }
+
+[data-theme="dark"] .plot svg [stroke="#af451c"],
+[data-theme="liverpool"] .plot svg [stroke="#af451c"],
+[data-theme="barca"] .plot svg [stroke="#af451c"] { stroke: var(--plot-rust); }
+
+[data-theme="dark"] .plot svg [fill="#565a76"],
+[data-theme="liverpool"] .plot svg [fill="#565a76"],
+[data-theme="barca"] .plot svg [fill="#565a76"] { fill: var(--plot-slate); }
+
+[data-theme="dark"] .plot svg [stroke="#565a76"],
+[data-theme="liverpool"] .plot svg [stroke="#565a76"],
+[data-theme="barca"] .plot svg [stroke="#565a76"] { stroke: var(--plot-slate); }
+
+[data-theme="dark"] .plot svg [stroke="#d2dcd7"],
+[data-theme="liverpool"] .plot svg [stroke="#d2dcd7"],
+[data-theme="barca"] .plot svg [stroke="#d2dcd7"] { stroke: var(--plot-grid); }
+
+[data-theme="dark"] .plot svg [fill="#fff"],
+[data-theme="liverpool"] .plot svg [fill="#fff"],
+[data-theme="barca"] .plot svg [fill="#fff"] { fill: var(--plot-hollow); }
+
+.plot .tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--writeup-rule);
+  font: 11px/1.4 var(--font-mono);
+  color: var(--ink-subtle);
+}
+
+.plot .tools[hidden] {
+  display: none;
+}
+
+.plot .tools button {
+  padding: 4px 10px;
+  border: 1px solid var(--frame-border);
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--ink-muted);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.plot .tools button:hover {
+  border-color: var(--frame-border-hover);
+  color: var(--writeup-title);
+}
+
+.plot .tools button[aria-pressed="true"] {
+  border-color: var(--writeup-accent);
+  background: var(--surface-tint);
+  color: var(--writeup-title);
+}
+
+.plot .tools button:focus-visible {
+  outline: 1px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.plot .tools input[type="range"] {
+  flex: 1;
+  min-width: 120px;
+  accent-color: var(--plot-teal);
+  cursor: pointer;
+}
+
+.plot figcaption {
+  margin-top: 12px;
+  font: 11px/1.7 var(--font-mono);
+  color: var(--ink-subtle);
+}
+
+.essay-table-wrap {
+  margin: 22px 0 26px;
+  overflow-x: auto;
+  border-top: 1px solid var(--writeup-rule);
+}
+
+.essay-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+
+.essay-table th,
+.essay-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--writeup-rule);
+  text-align: left;
+  color: var(--writeup-para);
+}
+
+.essay-table th {
+  font: 10px/1.6 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--writeup-kicker);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.essay-table th.num,
+.essay-table td.num {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.essay-table td strong {
+  color: var(--writeup-title);
+  font-weight: 600;
+}
+
+.essay-table th:first-child,
+.essay-table td:first-child {
+  padding-left: 0;
+}
+
+.essay-table th:last-child,
+.essay-table td:last-child {
+  padding-right: 0;
+}
+
+.essay-credits {
+  margin-top: 38px;
+  padding-top: 22px;
+  border-top: 1px solid var(--writeup-rule);
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--writeup-deck);
+}
+
+.essay-credits p + p {
+  margin-top: 12px;
+}
+
+.essay-credits-links {
+  font: 11px/1.9 var(--font-mono);
+  color: var(--writeup-kicker);
+}
+
+@media (max-width: 600px) {
+  .plot {
+    padding: 14px 12px 12px;
+  }
 }
