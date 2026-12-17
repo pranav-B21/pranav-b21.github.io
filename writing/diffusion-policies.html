@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>From noise to motion · Pranav Belligundu</title>
-  <meta name="description" content="What does a diffusion policy learn before you show it your task? Experiments with ABC-DiT, rectified flow matching, and robot pretraining at UT Austin's MIDI Lab." />
+  <meta name="description" content="What does a diffusion policy learn before you show it your task? Experiments with ABC-DiT, rectified flow matching, and robot pretraining." />
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
   <script>
     (function () {
@@ -44,7 +44,7 @@
       </nav>
 
       <header class="writeup-head">
-        <p class="writeup-kicker">ESSAY · DIFFUSION POLICIES / ROBOT LEARNING</p>
+        <p class="writeup-kicker">ESSAY · DEC 2026 · DIFFUSION POLICIES / ROBOT LEARNING</p>
         <h1>From noise to motion</h1>
         <p class="writeup-lead">
           <em>What does a diffusion policy learn before you show it your task?</em>
@@ -56,8 +56,8 @@
             <strong>Pranav Belligundu</strong>
           </div>
           <div>
-            <span>AFFILIATION</span>
-            <strong>MIDI Lab, UT Austin</strong>
+            <span>TOPIC</span>
+            <strong>Robot Learning</strong>
           </div>
           <div>
             <span>MODEL</span>
@@ -84,7 +84,7 @@
           <a href="#fine-tune">08 / Changing fine-tuning</a>
           <a href="#disagree">09 / Loss vs. the robot</a>
           <a href="#one-hour">10 / One hour of data?</a>
-          <a href="#video">11 / Only video?</a>
+          <a href="#conclusions">11 / Conclusions</a>
         </nav>
 
         <div class="writeup-body">
@@ -96,10 +96,10 @@
               Those angles, or something like them, are exactly what I get when I train a robot on teleoperated demonstrations. Alongside the video, I have a record of the commands someone sent to the robot. Take an ordinary video of a person doing the same thing and I lose the labels I use to train my policy.
             </p>
             <p>
-              One question we’re interested in at MIDI Lab is how much of that training we could eventually do with human video. I wanted to start with a simpler question. <strong>How much does a robot gain from prior experience when I can give it labeled demonstrations of the task itself?</strong>
+              Those labels are slow and expensive to collect. Eventually I’d like to know how much of that training could come from human video instead. I wanted to start with a simpler question. <strong>How much does a robot gain from prior experience when I can give it labeled demonstrations of the task itself?</strong>
             </p>
             <p>
-              I tried this with <a href="https://abc.bot/" target="_blank" rel="noreferrer">ABC-DiT</a>, a diffusion transformer for controlling two robot arms. On a simulated object placement task, I could give a model a pretrained vision encoder and 12 hours of demonstrations and get it to succeed 15.7% of the time. Starting with the full pretrained robot policy raised that to 38.0%.
+              I tested this with <a href="https://abc.bot/" target="_blank" rel="noreferrer">ABC-DiT</a>, a diffusion transformer for controlling two robot arms. On a simulated object placement task, I could give a model a pretrained vision encoder and 12 hours of demonstrations and get it to succeed 15.7% of the time. Starting with the full pretrained robot policy raised that to 38.0%.
             </p>
             <p>
               But here’s the part I had trouble explaining. If I took that same pretrained policy and fine-tuned it on just over an hour of demonstrations, its success rate dropped from <strong>30.7% to 15.9%</strong>. I’d managed to give up almost the entire advantage of starting with a trained robot.
@@ -113,12 +113,12 @@
             <h2>What does a diffusion policy generate?</h2>
 
             <figure class="essay-video">
-              <video controls playsinline preload="metadata" width="100%" aria-label="Sorting LEGO pieces (1:04)" src="https://abc.bot/assets/results/lego_sort_720p.mp4"></video>
-              <figcaption><a href="https://abc.bot/assets/results/lego_sort_720p.mp4" target="_blank" rel="noreferrer">Sorting LEGO pieces (1:04)</a> · Pause before a reach. Which piece would you pick up next? <a href="https://abc.bot/" target="_blank" rel="noreferrer">ABC team</a>, autonomous real-world rollout.</figcaption>
+              <img src="../assets/media/lego_sort.gif" alt="Robot sorting LEGO pieces into colored bins" width="100%" loading="lazy" />
+              <figcaption>Sorting LEGO pieces (<a href="https://abc.bot/assets/results/lego_sort_720p.mp4" target="_blank" rel="noreferrer">full video &nearr;</a>) · Look right before each reach. Which piece would you pick up next? <a href="https://abc.bot/" target="_blank" rel="noreferrer">ABC team</a>, autonomous real-world rollout.</figcaption>
             </figure>
 
             <p>
-              There’s a slightly annoying problem with learning from demonstrations. If I paused the video above and asked ten people to take over, I’d probably get several different answers for what the robot should do next. Even two people who agree on which piece to pick up might use different hands.
+              There’s a slightly annoying problem with learning from demonstrations. If I froze the clip above right before a reach and asked ten people to take over, I’d probably get several different answers for what the robot should do next. Even two people who agree on which piece to pick up might use different hands.
             </p>
             <p>
               In <strong>behavior cloning</strong>, we train a policy to imitate the actions people take given what the robot can see and the current state of its arms. Suppose that, from the same starting position, half the demonstrators reach 10 cm to the left and half reach 10 cm to the right. What single horizontal displacement minimizes the average squared error?
@@ -149,8 +149,8 @@
             </p>
 
             <figure class="essay-video">
-              <video controls playsinline preload="metadata" width="100%" aria-label="Unlocking a lock (1:16)" src="https://abc.bot/assets/results/unlock_720p.mp4"></video>
-              <figcaption><a href="https://abc.bot/assets/results/unlock_720p.mp4" target="_blank" rel="noreferrer">Unlocking a lock (1:16)</a> · Watch how the orientation of the key during the approach matters for the insertion. <a href="https://abc.bot/" target="_blank" rel="noreferrer">ABC team</a>, autonomous real-world rollout.</figcaption>
+              <img src="../assets/media/unlock_key.gif" alt="Robot orienting a key and approaching a lock for insertion" width="100%" loading="lazy" />
+              <figcaption>Unlocking a lock (<a href="https://abc.bot/assets/results/unlock_720p.mp4" target="_blank" rel="noreferrer">full video &nearr;</a>) · Watch how the orientation of the key during the approach matters for the insertion. <a href="https://abc.bot/" target="_blank" rel="noreferrer">ABC team</a>, autonomous real-world rollout.</figcaption>
             </figure>
 
             <p>
@@ -165,7 +165,7 @@
               In my evaluations, the robot executed the first 15 actions and then asked the policy for another 30. Suppose the key slips while the robot is reaching for the lock. The second prediction now has a chance to account for that. Meanwhile, predicting the whole approach together gives the model a way to coordinate what the wrist and gripper do over time.
             </p>
             <p>
-              This is called <em>receding horizon control</em>. There’s another loop inside it, which is easy to miss when watching the video.
+              This is called <em>receding horizon control</em>. There’s another loop inside it, which is easy to miss when watching the clip.
             </p>
 
             <h3>Flow matching, one number at a time</h3>
@@ -221,7 +221,7 @@ target_velocity = noise - actions</code></pre>
               The <a href="https://abc.bot/abc.pdf" target="_blank" rel="noreferrer">ABC team</a> explored a version where each camera image was compressed into a single vector. Think about what you’d want to preserve for the lock example. Knowing that there’s a key is useful. Knowing where the tip is relative to the keyhole is much more useful.
             </p>
             <p>
-              In the version I ran, DINOv3 encodes three camera views. Twelve learned queries per camera pool the image features into <strong>36 visual tokens</strong>. Through <em>cross-attention</em>, each action token can draw on different parts of that visual information. Through <em>self-attention</em>, the future actions can exchange information with each other.
+              In the version I ran, DINOv3 encodes three camera views. Twelve learned queries per camera pool the image features into 36 visual tokens. Through <em>cross-attention</em>, each action token can draw on different parts of that visual information. Through <em>self-attention</em>, the future actions can exchange information with each other.
             </p>
             <p>
               The instruction takes a different route. A frozen CLIP text encoder turns it into a 512-dimensional vector. The model combines that information with the 14-dimensional robot state and the current noise level. Adaptive layer normalization, or <em>AdaLN</em>, lets that context adjust the scale and shift of activations inside the transformer. Changing <em>left</em> to <em>right</em> can therefore change how the network processes the same visual scene.
@@ -301,14 +301,8 @@ target_velocity = noise - actions</code></pre>
             <p>
               For a leftward placement, the mug has to end up 6&ndash;30 cm left of the apple and within 8 cm of it along the other axis. It also has to be set down. The simulator stops on success or after 3,540 robot steps.
             </p>
-
-            <figure class="essay-video">
-              <video controls playsinline preload="metadata" width="100%" aria-label="Folding a cardboard box (1:25)" src="https://abc.bot/assets/results/box_1440p.mp4"></video>
-              <figcaption><a href="https://abc.bot/assets/results/box_1440p.mp4" target="_blank" rel="noreferrer">Folding a cardboard box (1:25)</a> · Try deciding when you’d give the robot half credit. Now decide what counts as finished. <a href="https://abc.bot/" target="_blank" rel="noreferrer">ABC team</a>, autonomous real-world rollout.</figcaption>
-            </figure>
-
             <p>
-              The ABC team reports <em>mean progress</em> for box folding. In my placement experiment, progress measures the closest the object ever gets to the target region. That distinction matters. An object can start near the right spot, or pass through it on the way to the wrong one. I used successful placement as my main outcome.
+              For multi-stage tasks like box folding, the ABC team reports <em>mean progress</em> rather than binary completion. In my placement experiment, progress measures the closest the object ever gets to the target region. That distinction matters. An object can start near the right spot, or pass through it on the way to the wrong one. I used successful placement as my main outcome.
             </p>
 
             <h3>The 33&ndash;33 tie</h3>
@@ -542,7 +536,7 @@ target_velocity = noise - actions</code></pre>
               There’s another plausible explanation for the original gap between DINOv3 and the full policy. Maybe 25,000 updates is a reasonable budget for adapting a trained policy and a terrible budget for learning to control two arms from scratch.
             </p>
             <p>
-              So I let a <strong>separate DINOv3-initialized run</strong> train for 75,000 steps on the 12-hour dataset. Its own 25k checkpoint scored 13.3%, compared with 15.7% for the earlier run. That difference is a useful reminder that I can get different answers even before changing the recipe.
+              So I let a separate DINOv3-initialized run train for 75,000 steps on the 12-hour dataset. Its own 25k checkpoint scored 13.3%, compared with 15.7% for the earlier run. That difference is a useful reminder that I can get different answers even before changing the recipe.
             </p>
 
             <figure class="plot">
@@ -576,8 +570,26 @@ target_velocity = noise - actions</code></pre>
             </p>
           </section>
 
-          <section class="writeup-section" id="video">
-            <h2>What if all I have is video?</h2>
+          <section class="writeup-section" id="conclusions">
+            <h2>Conclusions</h2>
+
+            <p>
+              Here’s what I’d take from all this. Keep in mind it’s one simulated task, and in most cases one training run per setting.
+            </p>
+
+            <ul class="essay-list">
+              <li>
+                On this task, starting from the full ABC-DiT checkpoint mattered much more than starting from DINOv3 alone. With the same 12 hours of data, that was 38.0% against 15.7%. I can’t say how much of the gap comes from the action transformer and how much from ABC’s adapted vision encoder.
+              </li>
+              <li>
+                With an hour of data, my default recipe made the pretrained policy worse, from 30.7% down to 15.9%. A 10&times; smaller learning rate and an early checkpoint got back to about where the parent started. I picked that checkpoint after seeing the results, though.
+              </li>
+              <li>
+                A hundred scenes wasn’t enough to see a 34-scene difference. And on the longer DINOv3 run, held-out loss went up while the robot kept getting better. I’d check rollouts before trusting either one.
+              </li>
+            </ul>
+
+            <h3>What if all I have is video?</h3>
 
             <p>
               Go back to the cardboard box. Imagine the person wearing the camera looks down just as they fold a flap. Most of the pixels move because the camera moved. A much smaller patch changes because someone pressed down on the cardboard. Which change should a robot learn to reproduce?
@@ -594,10 +606,13 @@ target_velocity = noise - actions</code></pre>
             <p>
               That’s the result I’d most like to see on the data curve above. Can watching someone else fold the box move the curve to the left? In other words, can I get the same robot performance with fewer hours of someone holding the controls?
             </p>
+            <p>
+              If you spot a mistake or have a question, I’d like to hear about it. Thanks for reading!
+            </p>
 
             <div class="essay-credits">
               <p>
-                <em>All three videos are autonomous real-world demonstrations from the <a href="https://abc.bot/" target="_blank" rel="noreferrer">ABC team</a>. My experiments were in simulation. The reach and flow illustrations use toy examples. The experimental figures use recorded checkpoints.</em>
+                <em>Both rollout clips are excerpted from autonomous real-world demonstrations by the <a href="https://abc.bot/" target="_blank" rel="noreferrer">ABC team</a>. My experiments were in simulation. The reach and flow illustrations use toy examples. The experimental figures use recorded checkpoints.</em>
               </p>
               <p class="essay-credits-links">
                 <a href="https://abc.bot/abc.pdf" target="_blank" rel="noreferrer">ABC paper &nearr;</a> &middot;

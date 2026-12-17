@@ -1238,6 +1238,22 @@ body {
   min-width: 0;
 }
 
+.writing-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.writing-date {
+  flex-shrink: 0;
+  color: var(--ink-subtle);
+  font-size: 11px;
+  line-height: 1.7;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 /* Compact screenshot / video box beside each project */
 .thumb-btn {
   position: relative;
@@ -2157,14 +2173,19 @@ body {
 }
 
 .essay-list {
-  margin: 12px 0 18px;
+  margin: 14px 0 20px;
   padding-left: 20px;
   color: var(--writeup-para);
 }
 
 .essay-list li {
-  margin-top: 7px;
+  margin-top: 11px;
   line-height: 1.8;
+}
+
+.essay-list strong {
+  color: var(--writeup-section);
+  font-weight: 560;
 }
 
 .essay-list li::marker {
@@ -2323,9 +2344,11 @@ body {
   margin: 26px 0;
 }
 
-.essay-video video {
+.essay-video video,
+.essay-video img {
   display: block;
   width: 100%;
+  height: auto;
   border: 1px solid var(--frame-border);
   border-radius: 4px;
   background: #0c1016;
