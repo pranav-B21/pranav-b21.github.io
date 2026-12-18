@@ -35,37 +35,21 @@
     <button id="motion-toggle" class="corner-btn" type="button" aria-pressed="false">pause motion</button>
   </div>
 
-  <article class="writeup">
-    <div class="writeup-wrap">
-      <a class="writeup-back" href="../index.html">&larr; back to pranav belligundu</a>
+  <article class="writeup writeup--simple">
+    <div class="writeup-wrap writeup-wrap--simple">
+      <nav class="essay-topbar" aria-label="Site navigation">
+        <a class="essay-topbar-brand" href="../index.html">Pranav Belligundu</a>
+        <a class="essay-topbar-link" href="../index.html#projects">Projects</a>
+      </nav>
 
-      <header class="writeup-head">
-        <p class="writeup-kicker">PROJECT WRITE-UP · JULY 2026 · PHYSICAL INTELLIGENCE / RL</p>
+      <header class="essay-head">
+        <p class="essay-date">July 2026</p>
         <h1>StrikeRL: Contact-Rich Humanoid Soccer Control on MuJoCo / MJX</h1>
-        <p class="writeup-lead">
+        <p class="essay-subtitle">
           An end-to-end GPU-parallel reinforcement learning pipeline for dynamic bipedal kicking —
           scaling from target-conditioned directional striking to a 17-DOF standing humanoid balancing
           through full-power ball contact.
         </p>
-
-        <div class="writeup-specs">
-          <div>
-            <span>SIMULATOR</span>
-            <strong>MuJoCo / MJX</strong>
-          </div>
-          <div>
-            <span>OPTIMIZER</span>
-            <strong>Brax PPO (JAX)</strong>
-          </div>
-          <div>
-            <span>EMBODIMENT</span>
-            <strong>17-DOF Standing Humanoid</strong>
-          </div>
-          <div>
-            <span>TARGET ARC</span>
-            <strong>&plusmn;25&deg; Conditioned</strong>
-          </div>
-        </div>
 
         <figure class="writeup-banner writeup-banner--compact">
           <div class="writeup-media writeup-media--natural" data-media-key="strikerl" data-path-prefix="../">
@@ -75,16 +59,7 @@
         </figure>
       </header>
 
-      <div class="writeup-grid">
-        <nav class="writeup-toc" aria-label="Contents">
-          <span>Contents</span>
-          <a href="#problem">01 / Problem</a>
-          <a href="#pipeline">02 / Pipeline</a>
-          <a href="#rewards">03 / Scaling to 17-DOF</a>
-          <a href="#results">04 / Results</a>
-        </nav>
-
-        <div class="writeup-body">
+      <div class="writeup-body">
           <section class="writeup-section" id="problem">
             <h2>01 / Why Contact-Rich Striking Is Hard</h2>
             <p>
@@ -163,7 +138,6 @@
               within 9 cm of the target.
             </p>
           </section>
-        </div>
       </div>
 
       <footer class="writeup-foot">

@@ -35,59 +35,35 @@
     <button id="motion-toggle" class="corner-btn" type="button" aria-pressed="false">pause motion</button>
   </div>
 
-  <article class="writeup">
-    <div class="writeup-wrap">
-      <nav class="writeup-nav-row" aria-label="Breadcrumb">
-        <a class="writeup-back" href="index.html">&larr; back to writing</a>
-        <span class="writeup-nav-sep" aria-hidden="true">/</span>
-        <a class="writeup-back" href="../index.html">home</a>
+  <article class="writeup writeup--simple">
+    <div class="writeup-wrap writeup-wrap--simple">
+      <nav class="essay-topbar" aria-label="Site navigation">
+        <a class="essay-topbar-brand" href="../index.html">Pranav Belligundu</a>
+        <a class="essay-topbar-link" href="index.html">Writing</a>
       </nav>
 
-      <header class="writeup-head">
-        <p class="writeup-kicker">ESSAY · DEC 2026 · DIFFUSION POLICIES / ROBOT LEARNING</p>
+      <header class="essay-head">
+        <p class="essay-date">Dec 2026</p>
         <h1>From noise to motion</h1>
-        <p class="writeup-lead">
-          <em>What does a diffusion policy learn before you show it your task?</em>
-        </p>
+        <p class="essay-subtitle">What does a diffusion policy learn before you show it your task?</p>
 
-        <div class="writeup-specs">
-          <div>
-            <span>AUTHOR</span>
-            <strong>Pranav Belligundu</strong>
-          </div>
-          <div>
-            <span>TOPIC</span>
-            <strong>Robot Learning</strong>
-          </div>
-          <div>
-            <span>MODEL</span>
-            <strong>ABC-DiT (Flow Matching)</strong>
-          </div>
-          <div>
-            <span>CODE</span>
-            <strong><a href="https://github.com/pranav-B21/abc/tree/pranav_dev" target="_blank" rel="noreferrer">pranav-B21/abc &nearr;</a></strong>
-          </div>
+        <div class="essay-links-bar" aria-label="Resources">
+          <a href="https://github.com/pranav-B21/abc/tree/pranav_dev" target="_blank" rel="noreferrer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+            Code
+          </a>
+          <a href="https://github.com/pranav-B21/abc/blob/pranav_dev/agent_logbook/RUNS.md" target="_blank" rel="noreferrer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            Run log
+          </a>
+          <a href="https://abc.bot/abc.pdf" target="_blank" rel="noreferrer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            ABC paper
+          </a>
         </div>
       </header>
 
-      <div class="writeup-grid">
-        <nav class="writeup-toc" aria-label="Contents">
-          <span>Contents</span>
-          <a href="#intro">00 / Introduction</a>
-          <a href="#generate">01 / What it generates</a>
-          <a href="#actions">02 / Image to actions</a>
-          <a href="#abc-dit">03 / Inside ABC-DiT</a>
-          <a href="#reproduce">04 / Reproducing ABC</a>
-          <a href="#success">05 / What counts as success?</a>
-          <a href="#pretraining">06 / What pretraining bought</a>
-          <a href="#task-data">07 / How much task data?</a>
-          <a href="#fine-tune">08 / Changing fine-tuning</a>
-          <a href="#disagree">09 / Loss vs. the robot</a>
-          <a href="#one-hour">10 / One hour of data?</a>
-          <a href="#conclusions">11 / Conclusions</a>
-        </nav>
-
-        <div class="writeup-body">
+      <div class="writeup-body">
           <section class="writeup-section" id="intro">
             <p>
               If I showed you a video of someone folding a cardboard box, you could probably give it a decent shot. You might replay the part where they tuck the last flap in. I doubt you’d ask for a recording of their elbow angles.
@@ -622,7 +598,6 @@ target_velocity = noise - actions</code></pre>
               </p>
             </div>
           </section>
-        </div>
       </div>
 
       <footer class="writeup-foot">
