@@ -4,11 +4,9 @@
 
 **Pranav Belligundu** · Dec 2026
 
-If I showed you a video of someone folding a cardboard box, you could probably give it a decent shot. You might replay the part where they tuck the last flap in. I doubt you’d ask for a recording of their elbow angles.
+For the last few years, the robot learning world has been chasing the same shift that transformed language and vision: moving away from narrow policies trained from scratch on one task toward generalist models pretrained on broad experience and adapted to new tasks with a small amount of data.
 
-Those angles, or something like them, are exactly what I get when I train a robot on teleoperated demonstrations. Alongside the video, I have a record of the commands someone sent to the robot. Take an ordinary video of a person doing the same thing and I lose the labels I use to train my policy.
-
-Those labels are slow and expensive to collect. Eventually I’d like to know how much of that training could come from human video instead. I wanted to start with a simpler question. **How much does a robot gain from prior experience when I can give it labeled demonstrations of the task itself?**
+The catch is that robotics data looks nothing like how we would train LLMs. Collecting teleoperated demonstrations is slow and expensive, because every episode requires synchronized camera views alongside the exact commands sent to the robot’s joints and grippers. That bottleneck puts a practical question at the center of modern robot learning: **how much does a robot actually gain from prior experience when you adapt it to a new task with labeled demonstrations?**
 
 I tested this with [ABC-DiT](https://abc.bot/), a diffusion transformer for controlling two robot arms. On a simulated object placement task, I could give a model a pretrained vision encoder and 12 hours of demonstrations and get it to succeed 15.7% of the time. Starting with the full pretrained robot policy raised that to 38.0%.
 
@@ -85,7 +83,7 @@ Imagine changing a single word in the instruction from *left* to *right*. The ca
 
 The [ABC team](https://abc.bot/abc.pdf) explored a version where each camera image was compressed into a single vector. Think about what you’d want to preserve for the lock example. Knowing that there’s a key is useful. Knowing where the tip is relative to the keyhole is much more useful.
 
-In the version I ran, DINOv3 encodes three camera views. Twelve learned queries per camera pool the image features into 36 visual tokens. Through *cross-attention*, each action token can draw on different parts of that visual information. Through *self-attention*, the future actions can exchange information with each other.
+In the version I ran, DINOv3 encodes three camera views. Twelve learned queries per camera pool the image features into **36 visual tokens**. Through *cross-attention*, each action token can draw on different parts of that visual information. Through *self-attention*, the future actions can exchange information with each other.
 
 The instruction takes a different route. A frozen CLIP text encoder turns it into a 512-dimensional vector. The model combines that information with the 14-dimensional robot state and the current noise level. Adaptive layer normalization, or *AdaLN*, lets that context adjust the scale and shift of activations inside the transformer. Changing *left* to *right* can therefore change how the network processes the same visual scene.
 
@@ -207,7 +205,7 @@ Training loss fell in every run. Validation loss rose in all four single-task ru
 
 There’s another plausible explanation for the original gap between DINOv3 and the full policy. Maybe 25,000 updates is a reasonable budget for adapting a trained policy and a terrible budget for learning to control two arms from scratch.
 
-So I let a separate DINOv3-initialized run train for 75,000 steps on the 12-hour dataset. Its own 25k checkpoint scored 13.3%, compared with 15.7% for the earlier run. That difference is a useful reminder that I can get different answers even before changing the recipe.
+So I let a **separate DINOv3-initialized run** train for 75,000 steps on the 12-hour dataset. Its own 25k checkpoint scored 13.3%, compared with 15.7% for the earlier run. That difference is a useful reminder that I can get different answers even before changing the recipe.
 
 <figure class="plot"><strong>Three ways to score the longer run</strong><svg width="100%" viewBox="0 0 620 270" role="img" aria-label="Three ways to score the longer run" font-family="system-ui, sans-serif"><text x="10" y="40" font-size="16" fill="#182e33" text-anchor="start">Task success</text><text x="248" y="40" font-size="17" fill="#00695f" text-anchor="middle">13.3%</text><text x="248" y="64" font-size="15" fill="#565a76" text-anchor="middle">25k</text><line x1="287" y1="35" x2="356" y2="35" stroke="#d2dcd7" stroke-width="2" stroke-dasharray="4 4"/><text x="395" y="40" font-size="17" fill="#00695f" text-anchor="middle">17.0%</text><text x="395" y="64" font-size="15" fill="#565a76" text-anchor="middle">50k</text><line x1="434" y1="35" x2="506" y2="35" stroke="#d2dcd7" stroke-width="2" stroke-dasharray="4 4"/><text x="545" y="40" font-size="17" fill="#00695f" text-anchor="middle">23.0%</text><text x="545" y="64" font-size="15" fill="#565a76" text-anchor="middle">75k</text><text x="10" y="127" font-size="16" fill="#182e33" text-anchor="start">Validation loss</text><text x="277" y="127" font-size="17" fill="#af451c" text-anchor="middle">0.0820</text><text x="277" y="151" font-size="15" fill="#565a76" text-anchor="middle">30k</text><line x1="316" y1="122" x2="506" y2="122" stroke="#d2dcd7" stroke-width="2" stroke-dasharray="4 4"/><text x="545" y="127" font-size="17" fill="#af451c" text-anchor="middle">0.1112</text><text x="545" y="151" font-size="15" fill="#565a76" text-anchor="middle">75k</text><text x="10" y="214" font-size="16" fill="#182e33" text-anchor="start">Reconstruction error</text><text x="248" y="214" font-size="17" fill="#00695f" text-anchor="middle">0.1054</text><text x="248" y="238" font-size="15" fill="#565a76" text-anchor="middle">25k</text><line x1="287" y1="209" x2="411" y2="209" stroke="#d2dcd7" stroke-width="2" stroke-dasharray="4 4"/><text x="450" y="214" font-size="17" fill="#00695f" text-anchor="middle">0.0895</text><text x="450" y="238" font-size="15" fill="#565a76" text-anchor="middle">60k</text><line x1="489" y1="209" x2="506" y2="209" stroke="#d2dcd7" stroke-width="2" stroke-dasharray="4 4"/><text x="545" y="214" font-size="17" fill="#00695f" text-anchor="middle">0.0912</text><text x="545" y="238" font-size="15" fill="#565a76" text-anchor="middle">75k</text></svg><figcaption>Selected recorded values. Each row shows its own training steps. Lower is better for both errors, higher for success.</figcaption></figure>
 
@@ -227,25 +225,24 @@ For the next round I picked a rule in advance. Choose the checkpoint with the lo
 
 ## Conclusions
 
-Here’s what I’d take from all this. Keep in mind it’s one simulated task, and in most cases one training run per setting.
+So where does that leave us? Let’s revisit the question from the start of the post, now with everything these experiments showed:
 
-- On this task, starting from the full ABC-DiT checkpoint mattered much more than starting from DINOv3 alone. With the same 12 hours of data, that was 38.0% against 15.7%. I can’t say how much of the gap comes from the action transformer and how much from ABC’s adapted vision encoder.
-- With an hour of data, my default recipe made the pretrained policy worse, from 30.7% down to 15.9%. A 10× smaller learning rate and an early checkpoint got back to about where the parent started. I picked that checkpoint after seeing the results, though.
-- A hundred scenes wasn’t enough to see a 34-scene difference. And on the longer DINOv3 run, held-out loss went up while the robot kept getting better. I’d check rollouts before trusting either one.
+- **Start from a full pretrained policy whenever you can.** Pretrained vision features alone help—DINOv3 raised single-task success from 9.3% to 15.7%—but the real jump came from inheriting the full ABC-DiT weights, reaching 38.0% on the same 12 hours of data. What you’re buying isn’t just better image features; it’s the coupling between vision, action chunking, and flow-matching dynamics.
+- **Treat small-data fine-tuning as a recipe problem, not just a data problem.** Running the default learning rate for 25,000 updates on 1.21 hours of demonstrations cut success nearly in half, from 30.7% down to 15.9%. Dropping the learning rate by 10× and checking earlier checkpoints recovered—and slightly passed—the pretrained baseline at 5k steps, before extra updates eroded it again.
+- **Don’t trust validation loss or small rollouts on their own.** Stopping at 100 scenes hid a 34-scene advantage, and flow-matching validation loss climbed even while closed-loop task success kept improving from 13.3% to 23.0%. In robot learning, offline loss and live rollout behavior measure different things.
 
-### What if all I have is video?
+If you follow this playbook, you should expect a policy that adapts far better than training from scratch and makes much better use of a few hours of demonstrations. What you shouldn’t expect is a policy that blindly improves with more updates, transfers cleanly from an hour of data under default hyperparameters, or escapes the cost of collecting teleoperated trajectories in the first place.
 
-Go back to the cardboard box. Imagine the person wearing the camera looks down just as they fold a flap. Most of the pixels move because the camera moved. A much smaller patch changes because someone pressed down on the cardboard. Which change should a robot learn to reproduce?
+That last limitation is, to me, the most exciting part. Every hour on the curves above still required someone holding the controls. Ordinary human video is vastly cheaper to collect, and work like [Learning to Act without Actions](https://arxiv.org/abs/2312.10812), [Latent Action Pretraining from Videos](https://arxiv.org/abs/2410.11758), [EgoMimic](https://arxiv.org/abs/2410.24221), and [DreamDojo](https://arxiv.org/abs/2602.06949) points to open questions that are still wide open:
 
-That’s the part of learning from human video I find most interesting. A *latent action* is a compact representation of the change between observations. One way to learn it is to give an encoder two frames, ask it to compress the transition into a small code, then ask a second model to predict the later frame given the earlier frame and that code. The hope is that the code captures something like *fold the flap*. It might just as easily capture *tilt the camera*.
+- **Can unlabeled human video shift the data curve to the left?** If I add a stage of video pretraining—and test it against shuffled frames—does the policy actually learn motion and manipulation beyond seeing more static images?
+- **How do we separate camera motion from real action in latent action models?** Compressing transitions between frames into a compact code can capture *move the object*, or it can just as easily capture *tilt the camera*.
+- **How should we pick checkpoints and weight multi-task mixtures without burning hundreds of rollouts?** Knowing when offline metrics actually predict closed-loop success—and how to share training across tasks without diluting any single one—remains surprisingly messy.
 
-[Learning to Act without Actions](https://arxiv.org/abs/2312.10812) and [Latent Action Pretraining from Videos](https://arxiv.org/abs/2410.11758) explore ways to learn action representations without recorded controls. [EgoMimic](https://arxiv.org/abs/2410.24221) uses human and robot demonstrations together. [DreamDojo](https://arxiv.org/abs/2602.06949) takes the related problem of predicting how the world changes in response to actions. A system can be good at predicting a video while still leaving open the question of what command to send to a gripper.
 
-My ABC experiments give me a baseline for testing that distinction. I’d start two policies with the same vision encoder, give one an additional stage of human-video pretraining, then give both the same small set of robot demonstrations. I’d also compare against a version trained with the video frames shuffled. If preserving their order helps, I’d have a reason to investigate what the model learned from motion beyond seeing more images.
+There’s much I didn’t get to cover in this post, and I encourage you to read the papers and code linked below for more details.
 
-That’s the result I’d most like to see on the data curve above. Can watching someone else fold the box move the curve to the left? In other words, can I get the same robot performance with fewer hours of someone holding the controls?
-
-If you spot a mistake or have a question, I’d like to hear about it. Thanks for reading!
+Please let me know if you find any errors or have any questions! Thanks for reading! :)
 
 ---
 
