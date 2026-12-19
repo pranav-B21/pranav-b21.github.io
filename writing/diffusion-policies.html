@@ -70,16 +70,27 @@
       <div class="writeup-body">
           <section class="writeup-section" id="intro">
             <p>
-              For the last few years, the robot learning world has been chasing the same shift that transformed language and vision: moving away from narrow policies trained from scratch on one task toward generalist models pretrained on broad experience and adapted to new tasks with a small amount of data.
+              For the last few years, robotics researchers have been trying to copy the playbook that made ChatGPT and image AI so good. Instead of teaching a robot one narrow trick from scratch, the goal is to give it a broad "education" first, then quickly teach it new tasks using just a few examples.
             </p>
             <p>
-              The catch is that robotics data looks nothing like how we would train LLMs. Collecting teleoperated demonstrations is slow and expensive, because every episode requires synchronized camera views alongside the exact commands sent to the robot’s joints and grippers. That bottleneck puts a practical question at the center of modern robot learning: <strong>how much does a robot actually gain from prior experience when you adapt it to a new task with labeled demonstrations?</strong>
+              The problem is that you can't just scrape the internet to teach a robot. Someone has to physically steer it (like playing a video game) to record examples—capturing camera video alongside every tiny joint movement and grip. This is really expesive thus, making robot data slow and expensive to collect.
             </p>
             <p>
-              I tested this with <a href="https://abc.bot/" target="_blank" rel="noreferrer">ABC-DiT</a>, a diffusion transformer for controlling two robot arms. On a simulated object placement task, I could give a model a pretrained vision encoder and 12 hours of demonstrations and get it to succeed 15.7% of the time. Starting with the full pretrained robot policy raised that to 38.0%.
+              So the big question is: how much of a head start does that broad training actually give a robot when it's time to learn a new skill?
             </p>
             <p>
-              But here’s the part I had trouble explaining. If I took that same pretrained policy and fine-tuned it on just over an hour of demonstrations, its success rate dropped from <strong>30.7% to 15.9%</strong>. Why?
+              I tested this on a simulated chore where a two-armed robot had to move objects into specific spots, using an AI model called <a href="https://abc.bot/" target="_blank" rel="noreferrer">ABC-DiT</a>.
+            </p>
+            <ul class="essay-list">
+              <li>
+                If I only gave the robot a good "eye" for recognizing objects plus 12 hours of practice, it succeeded 15.7% of the time.
+              </li>
+              <li>
+                If I started with a robot that already had full, broad training, its success rate jumped to 38.0%.
+              </li>
+            </ul>
+            <p>
+              Here is something I found. If I took that same pretrained policy and fine-tuned it on just over an hour of demonstrations, its success rate dropped from <strong>30.7% to 15.9%</strong>. Why?
             </p>
             <p>
               To make sense of those numbers, it helps to know what the model is actually learning to predict.
@@ -278,6 +289,12 @@ target_velocity = noise - actions</code></pre>
             <p>
               For a leftward placement, the mug has to end up 6&ndash;30 cm left of the apple and within 8 cm of it along the other axis. It also has to be set down. The simulator stops on success or after 3,540 robot steps.
             </p>
+
+            <figure class="essay-video">
+              <video controls autoplay muted loop playsinline width="100%" src="../assets/media/abc_1.2h_vs_12h_seed20260811.mp4" aria-label="Side-by-side MuJoCo rollout on put_relative comparing ABC-DiT fine-tuned on 1.2h vs 12h of demonstrations"></video>
+              <figcaption>Side-by-side <code>put_relative</code> rollout (seed 20260811, overhead camera) · Both checkpoints trained for 25k steps at the default 1e-4 learning rate. The 12h policy finishes early on success (50 / 237 frames); the 1.2h policy times out.</figcaption>
+            </figure>
+
             <p>
               For multi-stage tasks like box folding, the ABC team reports <em>mean progress</em> rather than binary completion. In my placement experiment, progress measures the closest the object ever gets to the target region. That distinction matters. An object can start near the right spot, or pass through it on the way to the wrong one. I used successful placement as my main outcome.
             </p>

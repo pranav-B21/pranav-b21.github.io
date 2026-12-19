@@ -4,13 +4,19 @@
 
 **Pranav Belligundu** · Dec 2026
 
-For the last few years, the robot learning world has been chasing the same shift that transformed language and vision: moving away from narrow policies trained from scratch on one task toward generalist models pretrained on broad experience and adapted to new tasks with a small amount of data.
+For the last few years, robotics researchers have been trying to copy the playbook that made ChatGPT and image AI so good. Instead of teaching a robot one narrow trick from scratch, the goal is to give it a broad "education" first, then quickly teach it new tasks using just a few examples.
 
-The catch is that robotics data looks nothing like how we would train LLMs. Collecting teleoperated demonstrations is slow and expensive, because every episode requires synchronized camera views alongside the exact commands sent to the robot’s joints and grippers. That bottleneck puts a practical question at the center of modern robot learning: **how much does a robot actually gain from prior experience when you adapt it to a new task with labeled demonstrations?**
+The problem is that you can't just scrape the internet to teach a robot. Someone has to physically steer it (like playing a video game) to record examples—capturing camera video alongside every tiny joint movement and grip. This is really expesive thus, making robot data slow and expensive to collect. 
 
-I tested this with [ABC-DiT](https://abc.bot/), a diffusion transformer for controlling two robot arms. On a simulated object placement task, I could give a model a pretrained vision encoder and 12 hours of demonstrations and get it to succeed 15.7% of the time. Starting with the full pretrained robot policy raised that to 38.0%.
+So the big question is: how much of a head start does that broad training actually give a robot when it's time to learn a new skill?
 
-But here’s the part I had trouble explaining. If I took that same pretrained policy and fine-tuned it on just over an hour of demonstrations, its success rate dropped from **30.7% to 15.9%**. Why?
+I tested this on a simulated chore where a two-armed robot had to move objects into specific spots, using an AI model called [ABC-DiT](https://abc.bot/).
+
+- If I only gave the robot a good "eye" for recognizing objects plus 12 hours of practice, it succeeded 15.7% of the time.
+
+- If I started with a robot that already had full, broad training, its success rate jumped to 38.0%.
+
+Here is something I found. If I took that same pretrained policy and fine-tuned it on just over an hour of demonstrations, its success rate dropped from **30.7% to 15.9%**. Why?
 
 To make sense of those numbers, it helps to know what the model is actually learning to predict.
 
@@ -117,6 +123,11 @@ The two seed values in the reproduction were consecutive. I kept that setup to c
 I focused on a simulated task called `put_relative`. The robot sees four to six objects and gets an instruction like *put the mug to the left of the apple*. It has to pick the right object, identify the reference object, and set the first one down in the requested region.
 
 For a leftward placement, the mug has to end up 6–30 cm left of the apple and within 8 cm of it along the other axis. It also has to be set down. The simulator stops on success or after 3,540 robot steps.
+
+<figure>
+  <video controls autoplay muted loop playsinline width="100%" src="../assets/media/abc_1.2h_vs_12h_seed20260811.mp4" aria-label="Side-by-side MuJoCo rollout on put_relative comparing ABC-DiT fine-tuned on 1.2h vs 12h of demonstrations"></video>
+  <figcaption>Side-by-side <code>put_relative</code> rollout (seed 20260811, overhead camera) · Both checkpoints trained for 25k steps at the default 1e-4 learning rate. The 12h policy finishes early on success (50 / 237 frames); the 1.2h policy times out.</figcaption>
+</figure>
 
 For multi-stage tasks like box folding, the ABC team reports *mean progress* rather than binary completion. In my placement experiment, progress measures the closest the object ever gets to the target region. That distinction matters. An object can start near the right spot, or pass through it on the way to the wrong one. I used successful placement as my main outcome.
 
