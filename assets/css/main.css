@@ -1065,12 +1065,18 @@ body {
   --glint: rgba(245, 166, 35, 0.6);
 }
 
+.reading-col a[href*="whatnot.com"] {
+  --accent: #c4a000;
+  --glint: rgba(255, 228, 6, 0.7);
+}
+
 .reading-col a[href*="bloombergindustry.com"] { --accent: #1f7ae0; }
 .reading-col a[href*="med.stanford.edu"]      { --accent: #b82d2d; }
 .reading-col a[href*="letterboxd.com"]        { --accent: #00c030; }
 .reading-col a[href*="instagram.com"]         { --accent: #d64595; }
 .reading-col a[href*="linkedin.com"]          { --accent: #0a66c2; }
 .reading-col a[href*="github.com"]            { --accent: var(--brand-github); }
+.reading-col a[href*="midi-lab.github.io"]    { --accent: #d4650c; }
 .reading-col a[href*="x.com/"]                { --accent: var(--brand-x); }
 .reading-col a[href*="spotify.com"]           { --accent: #1ed760; }
 

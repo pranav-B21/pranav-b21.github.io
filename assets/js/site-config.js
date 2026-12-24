@@ -16,6 +16,7 @@ window.SITE_CONFIG = {
   // Each item can be a plain string or an array of { text, href? } segments.
   interests: [
     [{ text: "frontier AI." }],
+    [{ text: "AI safety & mechanistic interpretability." }],
     [
       { text: "watching " },
       { text: "films", href: "https://letterboxd.com/pranavb21/" },
@@ -24,13 +25,13 @@ window.SITE_CONFIG = {
       { text: "." },
     ],
     [{ text: "RL-driven LLM recommenders & post-training." }],
-    [{ text: "Agentic systems & autonomous AI agents." }],
-    [{ text: "Model Routing & LLM fast inference systems." }],
+    [{ text: "agentic systems & autonomous AI agents." }],
+    [{ text: "model routing & LLM fast inference systems." }],
     [{ text: "probability, optimization & mathematical modeling." }],
     [{ text: "soccer [Visca Barca + YNWA]." }],
-    [{ text: "finding local food gems via beli." }],
-    [{ text: "house, r&b, & techno music." }],
-    [{ text: "physical intelligence reinforcement learning." }],
+    [{ text: "finding local food gems using beli." }],
+    [{ text: "edm, house, r&b." }],
+    [{ text: "physical intelligence and robot learning." }],
   ],
 
   music: {
