@@ -1065,11 +1065,6 @@ body {
   --glint: rgba(245, 166, 35, 0.6);
 }
 
-.reading-col a[href*="whatnot.com"] {
-  --accent: #c4a000;
-  --glint: rgba(255, 228, 6, 0.7);
-}
-
 .reading-col a[href*="bloombergindustry.com"] { --accent: #1f7ae0; }
 .reading-col a[href*="med.stanford.edu"]      { --accent: #b82d2d; }
 .reading-col a[href*="letterboxd.com"]        { --accent: #00c030; }
